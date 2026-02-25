@@ -1,0 +1,172 @@
+<UserControl x:Class="GestionPesajeQ.Views.ShipmentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:GestionPesajeQ.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="750" d:DesignWidth="1000"
+             Background="#F5F5F7">
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Armado de Remito de Envio" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
+
+        <!-- Header: Shipment & Logistics Data -->
+        <Border Grid.Row="1" Background="White" CornerRadius="12" Padding="20" Margin="0,0,0,20">
+            <UniformGrid Columns="5">
+                <StackPanel Margin="3,0">
+                    <TextBlock Text="Punto Emisión" Foreground="#86868B" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding IssuancePoints}" 
+                              SelectedItem="{Binding SelectedIssuancePoint}"
+                              DisplayMemberPath="Name" Padding="5"/>
+                </StackPanel>
+                <StackPanel Margin="3,0">
+                    <TextBlock Text="Numero Remito" Foreground="#86868B" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding ShipmentNumber}" IsEnabled="False" Padding="8" Background="#F5F5F7" BorderThickness="0"/>
+                </StackPanel>
+                <StackPanel Margin="3,0">
+                    <TextBlock Text="Sucursal Destino" Foreground="#86868B" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding Branches}" 
+                              SelectedItem="{Binding SelectedBranch}"
+                              DisplayMemberPath="Name" Padding="5"/>
+                </StackPanel>
+                <StackPanel Margin="3,0">
+                    <TextBlock Text="Camión (Ruta)" Foreground="#86868B" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding Trucks}" 
+                              SelectedItem="{Binding SelectedTruck}"
+                              DisplayMemberPath="LicensePlate" Padding="5"/>
+                </StackPanel>
+                <StackPanel Margin="3,0">
+                    <TextBlock Text="Chofer (Ruta)" Foreground="#86868B" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding Drivers}" 
+                              SelectedItem="{Binding SelectedDriver}"
+                              DisplayMemberPath="FullName" Padding="5"/>
+                </StackPanel>
+            </UniformGrid>
+        </Border>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="400"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Tools Section -->
+            <Border Grid.Column="0" Background="White" CornerRadius="12" Padding="20" Margin="0,0,20,0">
+                <TabControl Background="Transparent" BorderThickness="0">
+                    <TabItem Header="Balanza Directa">
+                        <StackPanel Margin="0,15,0,0">
+                            <TextBlock Text="1. Producto" Foreground="#86868B" Margin="0,0,0,5"/>
+                            <ComboBox ItemsSource="{Binding Products}" 
+                                      SelectedItem="{Binding SelectedProduct}"
+                                      DisplayMemberPath="Description"
+                                      Padding="10" Margin="0,0,0,15"/>
+
+                            <UniformGrid Columns="2" Margin="0,0,0,15">
+                                <StackPanel Margin="0,0,5,0">
+                                    <TextBlock Text="Lote" Foreground="#86868B" Margin="0,0,0,5"/>
+                                    <TextBox Text="{Binding CurrentBatch}" Padding="10"/>
+                                </StackPanel>
+                                <StackPanel Margin="5,0,0,0">
+                                    <TextBlock Text="Vencimiento" Foreground="#86868B" Margin="0,0,0,5"/>
+                                    <DatePicker SelectedDate="{Binding CurrentExpiryDate}"/>
+                                </StackPanel>
+                            </UniformGrid>
+
+                            <Border Background="#F5F5F7" CornerRadius="12" Padding="20" Margin="0,0,0,15">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="PESO ACTUAL" FontSize="12" Foreground="#86868B" HorizontalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding CurrentScaleWeight, StringFormat={}{0:N2}}" FontSize="36" FontWeight="Bold" Foreground="#1D1D1F"/>
+                                        <TextBlock Text=" kg" FontSize="18" FontWeight="Bold" Foreground="#86868B" VerticalAlignment="Bottom" Margin="5,0,0,5"/>
+                                    </StackPanel>
+                                    <ProgressBar IsIndeterminate="{Binding IsScaleBusy}" Visibility="{Binding IsScaleBusy, Converter={StaticResource BooleanToVisibilityConverter}}" Height="4" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Button Content="Obtener Peso" Command="{Binding ReadWeightCommand}"
+                                    Padding="10" Margin="0,0,0,10" Background="#E8E8ED" BorderThickness="0"/>
+
+                            <Button Content="Imprimir Etiqueta y Agregar +" 
+                                    Command="{Binding AddItemToShipmentCommand}"
+                                    Padding="15" Background="#34C759" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+                        </StackPanel>
+                    </TabItem>
+
+                    <TabItem Header="Cargar Pre-Empaque">
+                        <StackPanel Margin="0,15,0,0">
+                            <TextBlock Text="Seleccionar Item Empacado" Foreground="#86868B" Margin="0,0,0,5"/>
+                            <ComboBox ItemsSource="{Binding AvailablePrePackedItems}" 
+                                      SelectedItem="{Binding SelectedPrePackedItem}"
+                                      Padding="10" Margin="0,0,0,15">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Barcode}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            
+                            <Border Background="#F5F5F7" CornerRadius="12" Padding="15" Margin="0,0,0,15">
+                                <StackPanel>
+                                    <TextBlock Text="Detalles del Item:" FontWeight="Bold" Margin="0,0,0,5"/>
+                                    <TextBlock Text="{Binding SelectedPrePackedItem.Product.Description}" FontSize="16"/>
+                                    <TextBlock Text="{Binding SelectedPrePackedItem.Weight, StringFormat='Peso: {0:N2} kg'}" FontSize="16" Foreground="#0071E3"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Button Content="Cargar al Remito" 
+                                    Command="{Binding AddPrePackedItemCommand}"
+                                    Padding="15" Background="#0071E3" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <!-- Items List -->
+            <Border Grid.Column="1" Background="White" CornerRadius="12" Padding="10">
+                <DataGrid ItemsSource="{Binding CurrentShipmentItems}" 
+                          AutoGenerateColumns="False" CanUserAddRows="False" 
+                          Background="Transparent" BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Articulo" Binding="{Binding Product.Description}" Width="*"/>
+                        <DataGridTextColumn Header="Peso (kg)" Binding="{Binding Weight, StringFormat={}{0:N2}}" Width="80"/>
+                        <DataGridTextColumn Header="Lote" Binding="{Binding Batch}" Width="100"/>
+                        <DataGridTextColumn Header="Venc." Binding="{Binding ExpiryDate, StringFormat=d}" Width="90"/>
+                        <DataGridTemplateColumn Width="50">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="X" Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent" Foreground="#FF3B30" BorderThickness="0"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+
+        <!-- Footer -->
+        <Border Grid.Row="3" Background="#FFFFFF" BorderThickness="0,1,0,0" BorderBrush="#D2D2D7" Padding="20" Margin="0,20,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <StackPanel VerticalAlignment="Center" Margin="0,0,30,0">
+                    <TextBlock Text="PESO TOTAL" FontSize="12" Foreground="#86868B" HorizontalAlignment="Right"/>
+                    <TextBlock Text="{Binding TotalWeight, StringFormat={}{0:N2} kg}" FontSize="24" FontWeight="Bold" Foreground="#1D1D1F" HorizontalAlignment="Right"/>
+                </StackPanel>
+                
+                <Button Content="FINALIZAR REMITO" 
+                        Command="{Binding SaveShipmentCommand}"
+                        Padding="30,15"
+                        Background="#1D1D1F" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
