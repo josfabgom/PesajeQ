@@ -20,7 +20,7 @@
 
         <!-- Header: Shipment & Logistics Data -->
         <Border Grid.Row="1" Background="White" CornerRadius="12" Padding="20" Margin="0,0,0,20">
-            <UniformGrid Columns="5">
+            <UniformGrid Columns="4">
                 <StackPanel Margin="3,0">
                     <TextBlock Text="Punto Emisión" Foreground="#86868B" Margin="0,0,0,5"/>
                     <ComboBox ItemsSource="{Binding IssuancePoints}" 
@@ -32,22 +32,16 @@
                     <TextBox Text="{Binding ShipmentNumber}" IsEnabled="False" Padding="8" Background="#F5F5F7" BorderThickness="0"/>
                 </StackPanel>
                 <StackPanel Margin="3,0">
-                    <TextBlock Text="Sucursal Destino" Foreground="#86868B" Margin="0,0,0,5"/>
+                    <TextBlock Text="Sucursal Origen" Foreground="#86868B" Margin="0,0,0,5"/>
                     <ComboBox ItemsSource="{Binding Branches}" 
-                              SelectedItem="{Binding SelectedBranch}"
+                              SelectedItem="{Binding SelectedOriginBranch}"
                               DisplayMemberPath="Name" Padding="5"/>
                 </StackPanel>
                 <StackPanel Margin="3,0">
-                    <TextBlock Text="Camión (Ruta)" Foreground="#86868B" Margin="0,0,0,5"/>
-                    <ComboBox ItemsSource="{Binding Trucks}" 
-                              SelectedItem="{Binding SelectedTruck}"
-                              DisplayMemberPath="LicensePlate" Padding="5"/>
-                </StackPanel>
-                <StackPanel Margin="3,0">
-                    <TextBlock Text="Chofer (Ruta)" Foreground="#86868B" Margin="0,0,0,5"/>
-                    <ComboBox ItemsSource="{Binding Drivers}" 
-                              SelectedItem="{Binding SelectedDriver}"
-                              DisplayMemberPath="FullName" Padding="5"/>
+                    <TextBlock Text="Sucursal Destino" Foreground="#86868B" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding Branches}" 
+                              SelectedItem="{Binding SelectedDestinationBranch}"
+                              DisplayMemberPath="Name" Padding="5"/>
                 </StackPanel>
             </UniformGrid>
         </Border>

@@ -126,5 +126,13 @@ namespace GestionPesajeQ.ViewModels
             CurrentView = _serviceProvider.GetRequiredService<ShipmentControlViewModel>();
             Title = "Control de Remitos Generados";
         }
+
+        [RelayCommand]
+        private void ShowDeliveryControl()
+        {
+            if (!IsLoggedIn) return;
+            CurrentView = _serviceProvider.GetRequiredService<DeliveryViewModel>();
+            Title = "Gestión de Entregas y Despacho";
+        }
     }
 }

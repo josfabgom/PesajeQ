@@ -41,6 +41,9 @@
         <DataTemplate DataType="{x:Type vm:ShipmentControlViewModel}">
             <views:ShipmentControlView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DeliveryViewModel}">
+            <views:DeliveryView/>
+        </DataTemplate>
     </Window.Resources>
     
     <Grid>
@@ -63,6 +66,10 @@
                     
                     <Button Content="📋 Control de Remitos" 
                             Command="{Binding ShowShipmentControlCommand}"
+                            Padding="10" Margin="0,5" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left"/>
+
+                    <Button Content="🚚 Gestión de Despachos" 
+                            Command="{Binding ShowDeliveryControlCommand}"
                             Padding="10" Margin="0,5" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left"/>
 
                     <Button Content="🚚 Armado de Remito" 

@@ -1,0 +1,124 @@
+<UserControl x:Class="GestionPesajeQ.Views.DeliveryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="#F5F5F7">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+            <TextBlock Text="Control de Despachos y Entregas" FontSize="28" FontWeight="Bold"/>
+            <Button Content="🔄 Actualizar Todo" Command="{Binding LoadShipmentsCommand}" Margin="30,0,0,0" 
+                    Background="Transparent" BorderThickness="0" Foreground="#0071E3" Cursor="Hand"/>
+        </StackPanel>
+
+        <!-- TOP: PENDING SHIPMENTS -->
+        <GroupBox Grid.Row="1" Header="📦 1. REMITOS PENDIENTES DE DESPACHO (EN DEPÓSITO)" 
+                  Background="White" BorderThickness="1" BorderBrush="#D2D2D7" Padding="10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                    <StackPanel Margin="0,0,20,0">
+                        <TextBlock Text="🚛 ASIGNAR CAMIÓN" Foreground="#86868B" FontSize="11" Margin="0,0,0,3"/>
+                        <ComboBox ItemsSource="{Binding Trucks}" 
+                                  SelectedItem="{Binding SelectedDeliveryTruck}"
+                                  DisplayMemberPath="LicensePlate" Width="150" Padding="5"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,20,0">
+                        <TextBlock Text="👤 ASIGNAR CHOFER" Foreground="#86868B" FontSize="11" Margin="0,0,0,3"/>
+                        <ComboBox ItemsSource="{Binding Drivers}" 
+                                  SelectedItem="{Binding SelectedDeliveryDriver}"
+                                  DisplayMemberPath="FullName" Width="200" Padding="5"/>
+                    </StackPanel>
+                </StackPanel>
+                
+                <DataGrid Grid.Row="1" ItemsSource="{Binding PendingShipments}" 
+                          SelectedItem="{Binding SelectedShipment}"
+                          AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                          Background="Transparent" BorderThickness="0" MaxHeight="220">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nro. Remito" Binding="{Binding ShipmentNumber}" Width="120"/>
+                        <DataGridTextColumn Header="Fecha Armado" Binding="{Binding Date, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="150"/>
+                        <DataGridTextColumn Header="Origen" Binding="{Binding OriginBranch.Name}" Width="*"/>
+                        <DataGridTextColumn Header="Destino" Binding="{Binding DestinationBranch.Name}" Width="*"/>
+                        <DataGridTextColumn Header="Peso (kg)" Binding="{Binding TotalWeight, StringFormat='{}{0:N2}'}" Width="100"/>
+                        <DataGridTextColumn Header="Camión" Binding="{Binding Truck.LicensePlate}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Grid Grid.Row="2" Margin="0,10,0,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <TextBlock Text="Carga Total Pendiente: " FontWeight="Bold" Foreground="#86868B"/>
+                        <TextBlock Text="{Binding TotalPendingWeight, StringFormat='{}{0:N2} kg'}" FontWeight="Bold" Foreground="#1D1D1F"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="🚒 DESPACHAR TODO PENDIENTE" 
+                                Command="{Binding DispatchAllPendingCommand}"
+                                Padding="15,10" Margin="0,0,10,0"
+                                Background="#FF9500" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+
+                        <Button Content="🚀 DESPACHAR REMITO" 
+                                Command="{Binding DispatchShipmentCommand}"
+                                Padding="15,10"
+                                Background="#0071E3" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </GroupBox>
+
+        <Separator Grid.Row="2" Margin="0,5"/>
+
+        <!-- BOTTOM: DISPATCHED SHIPMENTS -->
+        <GroupBox Grid.Row="3" Header="🚚 2. REMITOS DESPACHADOS (EN TRÁNSITO / ENTREGADOS)" 
+                  Background="White" BorderThickness="1" BorderBrush="#D2D2D7" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DataGrid ItemsSource="{Binding DispatchedShipments}" 
+                          SelectedItem="{Binding SelectedDispatchedShipment}"
+                          AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                          Background="Transparent" BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Estado" Binding="{Binding Status, Converter={StaticResource ShipmentStatusSpanishConverter}}" Width="100"/>
+                        <DataGridTextColumn Header="Nro. Remito" Binding="{Binding ShipmentNumber}" Width="120"/>
+                        <DataGridTextColumn Header="Peso (kg)" Binding="{Binding TotalWeight, StringFormat='{}{0:N2}'}" Width="100"/>
+                        <DataGridTextColumn Header="Salida" Binding="{Binding ShippedAt, StringFormat='{}{0:dd/MM HH:mm}'}" Width="120"/>
+                        <DataGridTextColumn Header="Entrega" Binding="{Binding DeliveredAt, StringFormat='{}{0:dd/MM HH:mm}'}" Width="120"/>
+                        <DataGridTextColumn Header="Origen" Binding="{Binding OriginBranch.Name}" Width="*"/>
+                        <DataGridTextColumn Header="Destino" Binding="{Binding DestinationBranch.Name}" Width="*"/>
+                        <DataGridTextColumn Header="Camión" Binding="{Binding Truck.LicensePlate}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Grid Grid.Row="1" Margin="0,10,0,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock Text="🚛 TOTAL KG EN TRÁNSITO (POR VIAJE): " FontWeight="Bold" Foreground="#0071E3"/>
+                        <TextBlock Text="{Binding TotalInTransitWeight, StringFormat='{}{0:N2} kg'}" FontWeight="ExtraBold" FontSize="18" Foreground="#0071E3"/>
+                    </StackPanel>
+
+                    <Button Content="✅ CONFIRMAR ENTREGA FINAL" 
+                            Command="{Binding ConfirmDeliveryCommand}"
+                            Padding="25,12" HorizontalAlignment="Right"
+                            Background="#34C759" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+                </Grid>
+            </Grid>
+        </GroupBox>
+    </Grid>
+</UserControl>

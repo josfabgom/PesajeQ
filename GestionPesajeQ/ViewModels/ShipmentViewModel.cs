@@ -26,28 +26,19 @@ namespace GestionPesajeQ.ViewModels
         private ObservableCollection<ShipmentItem> _currentShipmentItems = new();
 
         [ObservableProperty]
-        private ObservableCollection<Truck> _trucks = new();
-
-        [ObservableProperty]
-        private ObservableCollection<Driver> _drivers = new();
-
-        [ObservableProperty]
         private ObservableCollection<IssuancePoint> _issuancePoints = new();
 
         [ObservableProperty]
-        private Branch? _selectedBranch;
+        private Branch? _selectedOriginBranch;
+
+        [ObservableProperty]
+        private Branch? _selectedDestinationBranch;
 
         [ObservableProperty]
         private Product? _selectedProduct;
 
         [ObservableProperty]
         private PrePackedItem? _selectedPrePackedItem;
-
-        [ObservableProperty]
-        private Truck? _selectedTruck;
-
-        [ObservableProperty]
-        private Driver? _selectedDriver;
 
         [ObservableProperty]
         private IssuancePoint? _selectedIssuancePoint;
@@ -99,8 +90,6 @@ namespace GestionPesajeQ.ViewModels
 
             Branches = new ObservableCollection<Branch>(branchList);
             Products = new ObservableCollection<Product>(productList);
-            Trucks = new ObservableCollection<Truck>(truckList);
-            Drivers = new ObservableCollection<Driver>(driverList);
             IssuancePoints = new ObservableCollection<IssuancePoint>(pointList);
             AvailablePrePackedItems = new ObservableCollection<PrePackedItem>(prePackedList);
 
@@ -116,6 +105,11 @@ namespace GestionPesajeQ.ViewModels
                 _context.Branches.Add(defaultBranch);
                 await _context.SaveChangesAsync();
                 Branches.Add(defaultBranch);
+            }
+
+            if (SelectedOriginBranch == null)
+            {
+                SelectedOriginBranch = Branches.FirstOrDefault();
             }
         }
 
@@ -150,7 +144,7 @@ namespace GestionPesajeQ.ViewModels
             var newItem = new ShipmentItem { ProductId = SelectedProduct.Id, Product = SelectedProduct, Weight = CurrentScaleWeight, WeighedAt = DateTime.Now, Batch = CurrentBatch, ExpiryDate = CurrentExpiryDate, OperatorName = "Admin" };
             CurrentShipmentItems.Add(newItem);
             UpdateTotals();
-            if (SelectedBranch != null) _printService.PrintItemTicket(newItem, SelectedBranch.Name);
+            if (SelectedDestinationBranch != null) _printService.PrintItemTicket(newItem, SelectedDestinationBranch.Name);
             CurrentScaleWeight = 0;
             SelectedProduct = null;
         }
@@ -164,7 +158,7 @@ namespace GestionPesajeQ.ViewModels
             SelectedPrePackedItem.IsShipped = true;
             AvailablePrePackedItems.Remove(SelectedPrePackedItem);
             UpdateTotals();
-            if (SelectedBranch != null) _printService.PrintItemTicket(newItem, SelectedBranch.Name);
+            if (SelectedDestinationBranch != null) _printService.PrintItemTicket(newItem, SelectedDestinationBranch.Name);
             SelectedPrePackedItem = null;
         }
 
@@ -179,7 +173,13 @@ namespace GestionPesajeQ.ViewModels
                 return;
             }
 
-            if (SelectedBranch == null)
+            if (SelectedOriginBranch == null)
+            {
+                System.Windows.MessageBox.Show("Debe seleccionar una Sucursal de Origen.", "Validación");
+                return;
+            }
+
+            if (SelectedDestinationBranch == null)
             {
                 System.Windows.MessageBox.Show("Debe seleccionar una Sucursal de Destino.", "Validación");
                 return;
@@ -211,10 +211,9 @@ namespace GestionPesajeQ.ViewModels
                 {
                     ShipmentNumber = proposedNumber,
                     Date = DateTime.Now,
-                    DestinationBranchId = SelectedBranch.Id,
+                    OriginBranchId = SelectedOriginBranch.Id,
+                    DestinationBranchId = SelectedDestinationBranch.Id,
                     TotalWeight = TotalWeight,
-                    TruckId = SelectedTruck?.Id,
-                    DriverId = SelectedDriver?.Id,
                     IssuancePointId = SelectedIssuancePoint.Id,
                     Items = CurrentShipmentItems.ToList()
                 };
@@ -224,19 +223,13 @@ namespace GestionPesajeQ.ViewModels
 
                 await _auditService.LogAsync("Generación de Remito", "Logística", $"Remito {proposedNumber} guardado con éxito.");
 
-                if (SelectedTruck != null && SelectedDriver != null)
-                {
-                    _printService.PrintRouteSheet(SelectedTruck, SelectedDriver, new List<Shipment> { shipment });
-                }
-
                 System.Windows.MessageBox.Show($"Remito {proposedNumber} finalizado y guardado con éxito.", "Éxito");
 
                 // CLEAR ALL FIELDS
                 CurrentShipmentItems.Clear();
                 TotalWeight = 0;
-                SelectedBranch = null;
-                SelectedTruck = null;
-                SelectedDriver = null;
+                SelectedDestinationBranch = null;
+                SelectedOriginBranch = null;
                 SelectedProduct = null;
                 CurrentBatch = string.Empty;
                 CurrentScaleWeight = 0;

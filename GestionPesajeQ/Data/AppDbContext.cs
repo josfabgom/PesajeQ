@@ -23,7 +23,18 @@ namespace GestionPesajeQ.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            // Configure your models here
+
+            modelBuilder.Entity<Shipment>()
+                .HasOne(s => s.OriginBranch)
+                .WithMany()
+                .HasForeignKey(s => s.OriginBranchId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Shipment>()
+                .HasOne(s => s.DestinationBranch)
+                .WithMany()
+                .HasForeignKey(s => s.DestinationBranchId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

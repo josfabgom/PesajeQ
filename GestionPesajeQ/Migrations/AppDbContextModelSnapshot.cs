@@ -218,6 +218,9 @@ namespace GestionPesajeQ.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("DestinationBranchId")
                         .HasColumnType("int");
 
@@ -230,9 +233,18 @@ namespace GestionPesajeQ.Migrations
                     b.Property<string>("Observations")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("OriginBranchId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ShipmentNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ShippedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("TotalWeight")
                         .HasColumnType("decimal(18,2)");
@@ -247,6 +259,8 @@ namespace GestionPesajeQ.Migrations
                     b.HasIndex("DriverId");
 
                     b.HasIndex("IssuancePointId");
+
+                    b.HasIndex("OriginBranchId");
 
                     b.HasIndex("TruckId");
 
@@ -381,7 +395,7 @@ namespace GestionPesajeQ.Migrations
                     b.HasOne("GestionPesajeQ.Models.Branch", "DestinationBranch")
                         .WithMany()
                         .HasForeignKey("DestinationBranchId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("GestionPesajeQ.Models.Driver", "Driver")
@@ -392,6 +406,11 @@ namespace GestionPesajeQ.Migrations
                         .WithMany()
                         .HasForeignKey("IssuancePointId");
 
+                    b.HasOne("GestionPesajeQ.Models.Branch", "OriginBranch")
+                        .WithMany()
+                        .HasForeignKey("OriginBranchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("GestionPesajeQ.Models.Truck", "Truck")
                         .WithMany()
                         .HasForeignKey("TruckId");
@@ -401,6 +420,8 @@ namespace GestionPesajeQ.Migrations
                     b.Navigation("Driver");
 
                     b.Navigation("IssuancePoint");
+
+                    b.Navigation("OriginBranch");
 
                     b.Navigation("Truck");
                 });

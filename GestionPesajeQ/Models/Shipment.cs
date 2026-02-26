@@ -15,6 +15,9 @@ namespace GestionPesajeQ.Models
         public string ShipmentNumber { get; set; } = string.Empty; // Nro de Remito
         public DateTime Date { get; set; } = DateTime.Now;
 
+        public int? OriginBranchId { get; set; }
+        public Branch? OriginBranch { get; set; }
+
         public int DestinationBranchId { get; set; }
         public Branch? DestinationBranch { get; set; }
 
@@ -28,6 +31,10 @@ namespace GestionPesajeQ.Models
 
         public decimal TotalWeight { get; set; }
         public string? Observations { get; set; }
+
+        public ShipmentStatus Status { get; set; } = ShipmentStatus.Created;
+        public DateTime? ShippedAt { get; set; }
+        public DateTime? DeliveredAt { get; set; }
     }
 
     public class ShipmentItem

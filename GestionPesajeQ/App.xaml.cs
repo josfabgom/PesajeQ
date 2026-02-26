@@ -46,6 +46,7 @@ namespace GestionPesajeQ
             services.AddTransient<ReportsViewModel>();
             services.AddTransient<IssuancePointViewModel>();
             services.AddTransient<ShipmentControlViewModel>();
+            services.AddTransient<DeliveryViewModel>();
 
             // Main Window
             services.AddSingleton<MainWindow>();
@@ -61,7 +62,7 @@ namespace GestionPesajeQ
                 var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 var auth = scope.ServiceProvider.GetRequiredService<IAuthService>();
 
-                context.Database.EnsureCreated();
+                context.Database.Migrate();
 
                 if (!context.Users.Any())
                 {

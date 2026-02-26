@@ -14,20 +14,51 @@
                     Background="Transparent" BorderThickness="0" Foreground="#0071E3" Cursor="Hand"/>
         </StackPanel>
 
-        <Border Grid.Row="1" Background="White" CornerRadius="12" Padding="20">
-            <DataGrid ItemsSource="{Binding RecentShipments}" 
-                      SelectedItem="{Binding SelectedShipment}"
-                      AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
-                      Background="Transparent" BorderThickness="0">
-                <DataGrid.Columns>
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Shipment List -->
+            <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="20" Margin="0,0,0,10">
+                <DataGrid ItemsSource="{Binding RecentShipments}" 
+                          SelectedItem="{Binding SelectedShipment}"
+                          AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                          Background="Transparent" BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Estado" Binding="{Binding Status}" Width="100"/>
                     <DataGridTextColumn Header="Nro. Remito" Binding="{Binding ShipmentNumber}" Width="150"/>
-                    <DataGridTextColumn Header="Fecha" Binding="{Binding Date, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="150"/>
-                    <DataGridTextColumn Header="Destino" Binding="{Binding DestinationBranch.Name}" Width="*"/>
-                    <DataGridTextColumn Header="Peso Total" Binding="{Binding TotalWeight, StringFormat='{}{0:N2} kg'}" Width="120"/>
-                    <DataGridTextColumn Header="Patente" Binding="{Binding Truck.LicensePlate}" Width="100"/>
-                    <DataGridTextColumn Header="Chofer" Binding="{Binding Driver.FullName}" Width="150"/>
-                </DataGrid.Columns>
-            </DataGrid>
-        </Border>
+                        <DataGridTextColumn Header="Fecha" Binding="{Binding Date, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="150"/>
+                        <DataGridTextColumn Header="Origen" Binding="{Binding OriginBranch.Name}" Width="*"/>
+                        <DataGridTextColumn Header="Destino" Binding="{Binding DestinationBranch.Name}" Width="*"/>
+                        <DataGridTextColumn Header="Peso Total" Binding="{Binding TotalWeight, StringFormat='{}{0:N2} kg'}" Width="120"/>
+                        <DataGridTextColumn Header="Patente" Binding="{Binding Truck.LicensePlate}" Width="100"/>
+                        <DataGridTextColumn Header="Chofer" Binding="{Binding Driver.FullName}" Width="150"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Splitter/Header -->
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10">
+                <TextBlock Text="Detalle de Mercaderia" FontSize="18" FontWeight="Bold" Foreground="#1D1D1F"/>
+                <TextBlock Text="{Binding SelectedShipment.ShipmentNumber, StringFormat=' - Remito: {0}'}" FontSize="18" Foreground="#86868B"/>
+            </StackPanel>
+
+            <!-- Items Detail -->
+            <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="20">
+                <DataGrid ItemsSource="{Binding SelectedShipment.Items}" 
+                          AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                          Background="Transparent" BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Producto" Binding="{Binding Product.Description}" Width="*"/>
+                        <DataGridTextColumn Header="Peso (kg)" Binding="{Binding Weight, StringFormat='{}{0:N2}'}" Width="100"/>
+                        <DataGridTextColumn Header="Lote" Binding="{Binding Batch}" Width="150"/>
+                        <DataGridTextColumn Header="Vencimiento" Binding="{Binding ExpiryDate, StringFormat='{}{0:dd/MM/yyyy}'}" Width="150"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>

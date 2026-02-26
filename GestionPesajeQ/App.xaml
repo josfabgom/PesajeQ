@@ -7,5 +7,6 @@
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
         <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
         <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
+        <converters:ShipmentStatusSpanishConverter x:Key="ShipmentStatusSpanishConverter"/>
     </Application.Resources>
 </Application>

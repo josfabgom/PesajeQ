@@ -35,9 +35,12 @@ namespace GestionPesajeQ.ViewModels
             {
                 IsBusy = true;
                 var shipments = await _context.Shipments
+                    .Include(s => s.OriginBranch)
                     .Include(s => s.DestinationBranch)
                     .Include(s => s.Truck)
                     .Include(s => s.Driver)
+                    .Include(s => s.Items)
+                        .ThenInclude(i => i.Product)
                     .OrderByDescending(s => s.Date)
                     .Take(50)
                     .ToListAsync();
