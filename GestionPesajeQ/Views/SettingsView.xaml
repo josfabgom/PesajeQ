@@ -1,0 +1,110 @@
+<UserControl x:Class="GestionPesajeQ.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="{DynamicResource SecondaryBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Configuración del Sistema" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,20"/>
+
+            <!-- SQL Connection Config -->
+            <Border Grid.Row="1" Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="20" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="🔗 Conexión a Base de Datos (SQL Server)" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,15"/>
+                    <UniformGrid Columns="2">
+                        <StackPanel Margin="10,5">
+                            <TextBlock Text="Servidor / Instancia" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding Server}" Padding="10"/>
+                        </StackPanel>
+                        <StackPanel Margin="10,5">
+                            <TextBlock Text="Base de Datos" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding Database}" Padding="10"/>
+                        </StackPanel>
+                        <StackPanel Margin="10,5">
+                            <TextBlock Text="Usuario (SA)" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding User}" Padding="10"/>
+                        </StackPanel>
+                        <StackPanel Margin="10,5">
+                            <TextBlock Text="Contraseña" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding Password}" Padding="10"/>
+                        </StackPanel>
+                    </UniformGrid>
+                    <CheckBox Content="Confiar en certificado del servidor (SSL)" IsChecked="{Binding TrustServerCertificate}" Foreground="{DynamicResource ForegroundBrush}" Margin="10,10,0,0"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                        <Button Content="Probar Conexión" Command="{Binding TestDbConnectionCommand}" 
+                                Padding="20,8" Margin="0,0,10,0" Background="{DynamicResource BorderBrush}" Foreground="{DynamicResource ForegroundBrush}" BorderThickness="0"/>
+                        <Button Content="Guardar Configuración Local" Command="{Binding SaveDbConfigCommand}"
+                                Padding="20,8" Background="#0071E3" Foreground="White" BorderThickness="0"/>
+                    </StackPanel>
+                    <TextBlock Text="* Los cambios de conexión requieren reiniciar la aplicación." FontSize="11" Foreground="#FF3B30" Margin="10,5,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Company Info Settings -->
+            <Border Grid.Row="2" Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="🏢 Datos de la Empresa y Personalización" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,15"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <!-- Logo Preview -->
+                        <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                            <Border Width="120" Height="120" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Background="{DynamicResource SecondaryBrush}">
+                                <Image Source="{Binding LogoBase64, Converter={StaticResource Base64ToImageConverter}}" Stretch="Uniform"/>
+                            </Border>
+                            <Button Content="Cambiar Logo" Command="{Binding SelectLogoCommand}" Margin="0,10,0,0" Padding="5"/>
+                        </StackPanel>
+
+                        <UniformGrid Grid.Column="1" Columns="2">
+                            <StackPanel Margin="10,5">
+                                <TextBlock Text="Nombre de la Empresa" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                                <TextBox Text="{Binding CompanyName}" Padding="10"/>
+                            </StackPanel>
+                            <StackPanel Margin="10,5">
+                                <TextBlock Text="Dirección Comercial" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                                <TextBox Text="{Binding Address}" Padding="10"/>
+                            </StackPanel>
+                            <StackPanel Margin="10,5">
+                                <TextBlock Text="Teléfono" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                                <TextBox Text="{Binding Phone}" Padding="10"/>
+                            </StackPanel>
+                            <StackPanel Margin="10,5">
+                                <TextBlock Text="Email" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                                <TextBox Text="{Binding Email}" Padding="10"/>
+                            </StackPanel>
+                            <StackPanel Margin="10,5">
+                                <TextBlock Text="Sucursal de Origen Predeterminada" Foreground="#0071E3" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <ComboBox ItemsSource="{Binding Branches}" 
+                                          SelectedItem="{Binding SelectedDefaultBranch}" 
+                                          DisplayMemberPath="Name" 
+                                          Padding="10"/>
+                                <TextBlock Text="* Se usará automáticamente al armar nuevos remitos." FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="2,5,0,0"/>
+
+                                <StackPanel Margin="0,20,0,0">
+                                    <TextBlock Text="🎨 Interfaz Visual" Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold" Margin="0,0,0,5"/>
+                                    <CheckBox Content="Activar Modo Oscuro (Dark Mode)" IsChecked="{Binding IsDarkMode}" Foreground="{DynamicResource ForegroundBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </UniformGrid>
+                    </Grid>
+
+                    <Button Content="Guardar Datos de Empresa" Command="{Binding SaveSystemSettingsCommand}"
+                            Padding="25,10" Margin="0,20,0,0" HorizontalAlignment="Right"
+                            Background="#34C759" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

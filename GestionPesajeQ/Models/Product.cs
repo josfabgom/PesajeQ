@@ -23,7 +23,8 @@ namespace GestionPesajeQ.Models
         // Suggested fields for weighing
         public decimal UnitPrice { get; set; }
 
-        // Category or Grouping
-        public string? Category { get; set; }
+        // Category relationship
+        public int? CategoryId { get; set; }
+        public virtual Category? Category { get; set; }
     }
 }

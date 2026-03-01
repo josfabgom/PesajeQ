@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="900"
-             Background="#F5F5F7">
+             Background="{DynamicResource SecondaryBrush}">
     
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Margin="20">
@@ -15,7 +15,7 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <TextBlock Text="Gestion de Logistica" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
+            <TextBlock Text="Gestion de Logistica" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,20"/>
 
             <!-- Camiones -->
             <Grid Grid.Row="1" Margin="0,0,0,30">
@@ -24,20 +24,20 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 
-                <Border Background="White" CornerRadius="12" Padding="20" Margin="0,0,20,0">
+                <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="20" Margin="0,0,20,0">
                     <StackPanel>
-                        <TextBlock Text="Nuevo Camion" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,15"/>
-                        <TextBlock Text="Patente" Foreground="#86868B" Margin="0,0,0,5"/>
+                        <TextBlock Text="Nuevo Camion" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,15"/>
+                        <TextBlock Text="Patente" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
                         <TextBox Text="{Binding LicensePlate}" Padding="10" Margin="0,0,0,15"/>
                         
-                        <TextBlock Text="Marca/Modelo" Foreground="#86868B" Margin="0,0,0,5"/>
+                        <TextBlock Text="Marca/Modelo" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
                         <TextBox Text="{Binding TruckBrand}" Padding="10" Margin="0,0,0,15"/>
                         
-                        <TextBlock Text="Tara Predeterminada (kg)" Foreground="#86868B" Margin="0,0,0,5"/>
+                        <TextBlock Text="Tara Predeterminada (kg)" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
                         <TextBox Text="{Binding DefaultTara}" Padding="10" Margin="0,0,0,20"/>
 
                         <Button Content="Guardar Camion" Command="{Binding SaveTruckCommand}"
-                                Padding="15" Background="#0071E3" Foreground="White" BorderThickness="0"/>
+                                Padding="15" Background="{DynamicResource PrimaryBrush}" Foreground="White" BorderThickness="0"/>
                     </StackPanel>
                 </Border>
 
@@ -59,17 +59,17 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 
-                <Border Background="White" CornerRadius="12" Padding="20" Margin="0,0,20,0">
+                <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="20" Margin="0,0,20,0">
                     <StackPanel>
-                        <TextBlock Text="Nuevo Conductor" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,15"/>
-                        <TextBlock Text="Nombre Completo" Foreground="#86868B" Margin="0,0,0,5"/>
+                        <TextBlock Text="Nuevo Conductor" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,15"/>
+                        <TextBlock Text="Nombre Completo" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
                         <TextBox Text="{Binding DriverName}" Padding="10" Margin="0,0,0,15"/>
                         
-                        <TextBlock Text="DNI" Foreground="#86868B" Margin="0,0,0,5"/>
+                        <TextBlock Text="DNI" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
                         <TextBox Text="{Binding DriverDni}" Padding="10" Margin="0,0,0,20"/>
 
                         <Button Content="Guardar Conductor" Command="{Binding SaveDriverCommand}"
-                                Padding="15" Background="#34C759" Foreground="White" BorderThickness="0"/>
+                                Padding="15" Background="{DynamicResource SuccessBrush}" Foreground="White" BorderThickness="0"/>
                     </StackPanel>
                 </Border>
 

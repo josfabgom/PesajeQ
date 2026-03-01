@@ -1,0 +1,129 @@
+<UserControl x:Class="GestionPesajeQ.Views.StockView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="{DynamicResource SecondaryBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+            <TextBlock Text="📦 Control de Stock e Inventario" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}"/>
+            <Button Content="🔄 Actualizar" Command="{Binding LoadDataCommand}" Margin="30,0,0,0" 
+                    Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PrimaryBrush}" Cursor="Hand"/>
+        </StackPanel>
+
+        <!-- Entry Form -->
+        <Border Grid.Row="1" Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="20" Margin="0,0,0,20">
+            <StackPanel>
+                <TextBlock Text="Ingreso Manual de Mercadería" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,15"/>
+                <UniformGrid Columns="5">
+                    <StackPanel Margin="5,0">
+                        <TextBlock Text="Tipo" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                        <ComboBox ItemsSource="{Binding AvailableMovementTypes}" 
+                                  SelectedItem="{Binding SelectedMovementType}" 
+                                  Padding="5">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={StaticResource MovementTypeSpanishConverter}}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Margin="5,0">
+                        <TextBlock Text="Sucursal" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                        <ComboBox ItemsSource="{Binding Branches}" 
+                                  SelectedItem="{Binding SelectedBranch}" 
+                                  DisplayMemberPath="Name" Padding="5"
+                                  IsEnabled="False" Background="{DynamicResource SecondaryBrush}"/>
+                    </StackPanel>
+                    <StackPanel Margin="5,0">
+                        <TextBlock Text="Producto" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                        <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}" DisplayMemberPath="Description" Padding="5"/>
+                    </StackPanel>
+                    <StackPanel Margin="5,0">
+                        <TextBlock Text="Peso / Cantidad (kg)" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding EntryWeight, UpdateSourceTrigger=PropertyChanged}" Padding="8"/>
+                    </StackPanel>
+                    <StackPanel Margin="5,0">
+                        <TextBlock Text="Nota" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding EntryNote}" Padding="8"/>
+                    </StackPanel>
+                </UniformGrid>
+                <Button Content="📥 Registrar Movimiento de Stock" 
+                        Command="{Binding RegisterManualEntryCommand}"
+                        Padding="20,10" Margin="0,15,0,0" HorizontalAlignment="Right"
+                        Background="#0071E3" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Current Stock Table -->
+            <GroupBox Header="Existencias Actuales (Por Sucursal)" Margin="0,0,10,0" Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource ForegroundBrush}">
+                <DataGrid ItemsSource="{Binding CurrentStocks}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                          Background="Transparent" BorderThickness="0" Margin="10">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Sucursal" Binding="{Binding Branch.Name}" Width="*"/>
+                        <DataGridTextColumn Header="Producto" Binding="{Binding Product.Description}" Width="2*"/>
+                        <DataGridTextColumn Header="Peso Actual (kg)" Binding="{Binding CurrentWeight, StringFormat='{}{0:N2}'}" Width="150"/>
+                        <DataGridTextColumn Header="Último Mov." Binding="{Binding LastUpdated, StringFormat='{}{0:dd/MM HH:mm}'}" Width="120"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </GroupBox>
+
+            <!-- Recent Movements -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2*"/>
+                    <RowDefinition Height="1*"/>
+                </Grid.RowDefinitions>
+
+                <GroupBox Header="Últimos Movimientos" Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10">
+                    <DataGrid ItemsSource="{Binding RecentMovements}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                              Background="Transparent" BorderThickness="0" Margin="10">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Tipo" Binding="{Binding Type, Converter={StaticResource MovementTypeSpanishConverter}}" Width="Auto"/>
+                            <DataGridTextColumn Header="Prod" Binding="{Binding Product.Code}" Width="Auto"/>
+                            <DataGridTextColumn Header="Peso" Binding="{Binding Weight, StringFormat='{}{0:N2}'}" Width="Auto"/>
+                            <DataGridTextColumn Header="Fecha" Binding="{Binding Date, StringFormat='{}{0:dd/MM}'}" Width="Auto"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </GroupBox>
+
+                <GroupBox Grid.Row="1" Header="Resumen de Peso Operativo TOTAL por Producto" Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource ForegroundBrush}">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <DataGrid ItemsSource="{Binding ProductSummaries}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                  Background="Transparent" BorderThickness="0" HeadersVisibility="Column">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Producto" Binding="{Binding ItemName}" FontWeight="SemiBold" Width="*"/>
+                                <DataGridTextColumn Header="Total kg" Binding="{Binding TotalWeight, StringFormat='{}{0:N2} kg'}" Width="Auto" TextElement.Foreground="{DynamicResource PrimaryBrush}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,5,0,0">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <TextBlock Text="TOTAL GENERAL:" FontWeight="Bold" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding TotalStockWeight, StringFormat='{}{0:N2} kg'}" FontSize="18" FontWeight="Bold" Margin="10,0,0,0" Foreground="{DynamicResource ForegroundBrush}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </GroupBox>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

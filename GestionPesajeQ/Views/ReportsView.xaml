@@ -1,7 +1,7 @@
 <UserControl x:Class="GestionPesajeQ.Views.ReportsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#F5F5F7">
+             Background="{DynamicResource SecondaryBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -9,17 +9,17 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Auditoría y Mantenimiento" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
+        <TextBlock Text="Auditoría y Mantenimiento" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,20"/>
 
         <!-- Maintenance Tools -->
-        <Border Grid.Row="1" Background="White" CornerRadius="12" Padding="20" Margin="0,0,0,20">
+        <Border Grid.Row="1" Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="20" Margin="0,0,0,20">
             <StackPanel Orientation="Horizontal">
                 <StackPanel Margin="0,0,40,0">
-                    <TextBlock Text="Seguridad del Sistema" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <TextBlock Text="Seguridad del Sistema" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10"/>
                     <Button Content="💾 Crear Backup de Base de Datos" 
                             Command="{Binding CreateBackupCommand}"
                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"
-                            Padding="15,10" Background="#0071E3" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                            Padding="15,10" Background="{DynamicResource PrimaryBrush}" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
                 </StackPanel>
                 
                 <StackPanel VerticalAlignment="Center">
@@ -30,7 +30,7 @@
         </Border>
 
         <!-- Audit Logs -->
-        <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="20">
+        <Border Grid.Row="2" Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="20">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -38,8 +38,8 @@
                 </Grid.RowDefinitions>
                 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                    <TextBlock Text="Registros de Actividad (Auditoría)" FontSize="18" FontWeight="SemiBold"/>
-                    <Button Content="🔄 Actualizar" Command="{Binding LoadLogsCommand}" Margin="20,0,0,0" Background="Transparent" BorderThickness="0" Foreground="#0071E3"/>
+                    <TextBlock Text="Registros de Actividad (Auditoría)" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                    <Button Content="🔄 Actualizar" Command="{Binding LoadLogsCommand}" Margin="20,0,0,0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PrimaryBrush}"/>
                 </StackPanel>
 
                 <DataGrid Grid.Row="1" ItemsSource="{Binding RecentLogs}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Background="Transparent" BorderThickness="0">

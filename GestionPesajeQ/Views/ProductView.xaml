@@ -7,7 +7,7 @@
              xmlns:vm="clr-namespace:GestionPesajeQ.ViewModels"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="800"
-             Background="#F5F5F7">
+             Background="{DynamicResource SecondaryBrush}">
     
     <Grid Margin="20">
         <Grid.RowDefinitions>
@@ -16,31 +16,39 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="ABM de Productos" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
+        <TextBlock Text="ABM de Productos" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,20"/>
 
         <!-- Formulario -->
-        <Border Grid.Row="1" Background="White" CornerRadius="12" Padding="20" Margin="0,0,0,20">
+        <Border Grid.Row="1" Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="20" Margin="0,0,0,20">
             <StackPanel>
                 <UniformGrid Columns="2">
                     <StackPanel Margin="10,5">
-                        <TextBlock Text="Código" Foreground="#86868B" Margin="0,0,0,5"/>
+                        <TextBlock Text="Código" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
                         <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" 
                                  Padding="10" BorderThickness="1" BorderBrush="#D2D2D7"/>
                     </StackPanel>
                     <StackPanel Margin="10,5">
-                        <TextBlock Text="Descripción" Foreground="#86868B" Margin="0,0,0,5"/>
+                        <TextBlock Text="Descripción" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
                         <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" 
                                  Padding="10" BorderThickness="1" BorderBrush="#D2D2D7"/>
                     </StackPanel>
                     <StackPanel Margin="10,5">
-                        <TextBlock Text="Precio por Unidad" Foreground="#86868B" Margin="0,0,0,5"/>
+                        <TextBlock Text="Precio por Unidad" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
                         <TextBox Text="{Binding UnitPrice, UpdateSourceTrigger=PropertyChanged}" 
                                  Padding="10" BorderThickness="1" BorderBrush="#D2D2D7"/>
                     </StackPanel>
                     <StackPanel Margin="10,5">
-                        <TextBlock Text="Categoría" Foreground="#86868B" Margin="0,0,0,5"/>
-                        <TextBox Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}" 
-                                 Padding="10" BorderThickness="1" BorderBrush="#D2D2D7"/>
+                        <TextBlock Text="Categoría" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                        <ComboBox ItemsSource="{Binding Categories}" 
+                                  SelectedItem="{Binding SelectedCategory}"
+                                  DisplayMemberPath="Name"
+                                  Padding="10" BorderThickness="1" BorderBrush="#D2D2D7"/>
+                    </StackPanel>
+                    <StackPanel Margin="10,5" VerticalAlignment="Center">
+                        <CheckBox IsChecked="{Binding IsActive}" Content="Producto Habilitado" 
+                                  FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                        <TextBlock Text="Si está deshabilitado, no aparecerá en remitos ni stock." 
+                                   FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="25,5,0,0"/>
                     </StackPanel>
                 </UniformGrid>
 
@@ -54,7 +62,7 @@
         </Border>
 
         <!-- Tabla de Productos -->
-        <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="10">
+        <Border Grid.Row="2" Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="10">
             <DataGrid ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}"
                       AutoGenerateColumns="False" CanUserAddRows="False" 
                       Background="Transparent" BorderThickness="0"
@@ -63,7 +71,8 @@
                     <DataGridTextColumn Header="Código" Binding="{Binding Code}" Width="100"/>
                     <DataGridTextColumn Header="Descripción" Binding="{Binding Description}" Width="*"/>
                     <DataGridTextColumn Header="Precio" Binding="{Binding UnitPrice, StringFormat=C}" Width="100"/>
-                    <DataGridTextColumn Header="Categoría" Binding="{Binding Category}" Width="150"/>
+                    <DataGridTextColumn Header="Categoría" Binding="{Binding Category.Name}" Width="150"/>
+                    <DataGridCheckBoxColumn Header="Hab." Binding="{Binding IsActive}" Width="60"/>
                     <DataGridTextColumn Header="Fecha Alta" Binding="{Binding CreatedAt, StringFormat=d}" Width="120"/>
                     <DataGridTemplateColumn Header="Acciones" Width="150">
                         <DataGridTemplateColumn.CellTemplate>

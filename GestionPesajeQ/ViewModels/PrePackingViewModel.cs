@@ -47,7 +47,7 @@ namespace GestionPesajeQ.ViewModels
         [RelayCommand]
         private async Task LoadProducts()
         {
-            Products = new ObservableCollection<Product>(await _context.Products.ToListAsync());
+            Products = new ObservableCollection<Product>(await _context.Products.Where(p => p.IsActive).ToListAsync());
             await LoadRecentItems();
         }
 

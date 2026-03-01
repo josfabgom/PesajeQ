@@ -19,6 +19,11 @@ namespace GestionPesajeQ.Data
         public DbSet<IssuancePoint> IssuancePoints { get; set; }
         public DbSet<User> Users { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<Stock> Stocks { get; set; }
+        public DbSet<StockMovement> StockMovements { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<SystemSetting> SystemSettings { get; set; }
+        public DbSet<Dispatch> Dispatches { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -34,6 +39,32 @@ namespace GestionPesajeQ.Data
                 .HasOne(s => s.DestinationBranch)
                 .WithMany()
                 .HasForeignKey(s => s.DestinationBranchId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Refuse deletion of Products if they have dependent records
+            modelBuilder.Entity<ShipmentItem>()
+                .HasOne(si => si.Product)
+                .WithMany()
+                .HasForeignKey(si => si.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Stock>()
+                .HasOne(s => s.Product)
+                .WithMany()
+                .HasForeignKey(s => s.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<StockMovement>()
+                .HasOne(sm => sm.Product)
+                .WithMany()
+                .HasForeignKey(sm => sm.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Refuse deletion of Categories if they have Products
+            modelBuilder.Entity<Product>()
+                .HasOne(p => p.Category)
+                .WithMany()
+                .HasForeignKey(p => p.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

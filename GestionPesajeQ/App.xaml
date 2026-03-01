@@ -4,9 +4,19 @@
              xmlns:local="clr-namespace:GestionPesajeQ"
              xmlns:converters="clr-namespace:GestionPesajeQ.Converters">
     <Application.Resources>
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-        <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
-        <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
-        <converters:ShipmentStatusSpanishConverter x:Key="ShipmentStatusSpanishConverter"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Themes/LightTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+            <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+            <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
+            <converters:ShipmentStatusSpanishConverter x:Key="ShipmentStatusSpanishConverter"/>
+            <converters:MovementTypeSpanishConverter x:Key="MovementTypeSpanishConverter"/>
+            <converters:Base64ToImageConverter x:Key="Base64ToImageConverter"/>
+            <converters:EnumToVisibilityConverter x:Key="EnumToVisibilityConverter"/>
+            <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

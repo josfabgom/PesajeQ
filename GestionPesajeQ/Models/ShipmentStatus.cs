@@ -5,6 +5,7 @@ namespace GestionPesajeQ.Models
         Created,
         InTransit,
         Delivered,
-        Canceled
+        Canceled,
+        Returned
     }
 }

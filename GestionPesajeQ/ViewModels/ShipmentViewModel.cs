@@ -59,6 +59,8 @@ namespace GestionPesajeQ.ViewModels
         private readonly IScaleService _scaleService;
         private readonly IPrintService _printService;
         private readonly IAuditService _auditService;
+        private readonly IStockService _stockService;
+        private readonly ISettingsService _settingsService;
 
         [ObservableProperty]
         private DateTime _currentExpiryDate = DateTime.Now.AddMonths(6);
@@ -66,12 +68,14 @@ namespace GestionPesajeQ.ViewModels
         [ObservableProperty]
         private decimal _totalWeight;
 
-        public ShipmentViewModel(AppDbContext context, IScaleService scaleService, IPrintService printService, IAuditService auditService)
+        public ShipmentViewModel(AppDbContext context, IScaleService scaleService, IPrintService printService, IAuditService auditService, IStockService stockService, ISettingsService settingsService)
         {
             _context = context;
             _scaleService = scaleService;
             _printService = printService;
             _auditService = auditService;
+            _stockService = stockService;
+            _settingsService = settingsService;
             LoadDataCommand.Execute(null);
         }
 
@@ -79,7 +83,7 @@ namespace GestionPesajeQ.ViewModels
         private async Task LoadData()
         {
             var branchList = await _context.Branches.ToListAsync();
-            var productList = await _context.Products.ToListAsync();
+            var productList = await _context.Products.Where(p => p.IsActive).ToListAsync();
             var truckList = await _context.Trucks.ToListAsync();
             var driverList = await _context.Drivers.ToListAsync();
             var pointList = await _context.IssuancePoints.ToListAsync();
@@ -109,7 +113,15 @@ namespace GestionPesajeQ.ViewModels
 
             if (SelectedOriginBranch == null)
             {
-                SelectedOriginBranch = Branches.FirstOrDefault();
+                var settings = await _settingsService.GetSystemSettingsAsync();
+                if (settings.DefaultOriginBranchId != null)
+                {
+                    SelectedOriginBranch = Branches.FirstOrDefault(b => b.Id == settings.DefaultOriginBranchId);
+                }
+
+                // Fallback if no settings or branch not found
+                if (SelectedOriginBranch == null)
+                    SelectedOriginBranch = Branches.FirstOrDefault();
             }
         }
 
@@ -220,6 +232,20 @@ namespace GestionPesajeQ.ViewModels
 
                 _context.Shipments.Add(shipment);
                 await _context.SaveChangesAsync();
+
+                // STOCK: Register Exit from Origin immediately upon assembly
+                foreach (var item in shipment.Items)
+                {
+                    await _stockService.RegisterMovementAsync(
+                        item.ProductId,
+                        shipment.OriginBranchId ?? 1,
+                        MovementType.TransferOut,
+                        item.Weight,
+                        shipment.ShipmentNumber,
+                        $"Salida por armado de remito a {SelectedDestinationBranch.Name}",
+                        "Sistema"
+                    );
+                }
 
                 await _auditService.LogAsync("Generación de Remito", "Logística", $"Remito {proposedNumber} guardado con éxito.");
 

@@ -81,6 +81,70 @@ namespace GestionPesajeQ.Migrations
                     b.ToTable("Branches");
                 });
 
+            modelBuilder.Entity("GestionPesajeQ.Models.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("GestionPesajeQ.Models.Dispatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DispatchNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DriverId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observations")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalWeight")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("TruckId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DriverId");
+
+                    b.HasIndex("TruckId");
+
+                    b.ToTable("Dispatches");
+                });
+
             modelBuilder.Entity("GestionPesajeQ.Models.Driver", b =>
                 {
                     b.Property<int>("Id")
@@ -180,8 +244,8 @@ namespace GestionPesajeQ.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Category")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -204,6 +268,8 @@ namespace GestionPesajeQ.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoryId");
+
                     b.ToTable("Products");
                 });
 
@@ -222,6 +288,9 @@ namespace GestionPesajeQ.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("DestinationBranchId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DispatchId")
                         .HasColumnType("int");
 
                     b.Property<int?>("DriverId")
@@ -256,6 +325,8 @@ namespace GestionPesajeQ.Migrations
 
                     b.HasIndex("DestinationBranchId");
 
+                    b.HasIndex("DispatchId");
+
                     b.HasIndex("DriverId");
 
                     b.HasIndex("IssuancePointId");
@@ -281,11 +352,17 @@ namespace GestionPesajeQ.Migrations
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsReturned")
+                        .HasColumnType("bit");
+
                     b.Property<string>("OperatorName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReturnedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("ShipmentId")
                         .HasColumnType("int");
@@ -303,6 +380,122 @@ namespace GestionPesajeQ.Migrations
                     b.HasIndex("ShipmentId");
 
                     b.ToTable("ShipmentItems");
+                });
+
+            modelBuilder.Entity("GestionPesajeQ.Models.Stock", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CurrentWeight")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("Stocks");
+                });
+
+            modelBuilder.Entity("GestionPesajeQ.Models.StockMovement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("OperatorName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reference")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Weight")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("StockMovements");
+                });
+
+            modelBuilder.Entity("GestionPesajeQ.Models.SystemSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("DefaultOriginBranchId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDarkMode")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LogoBase64")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Website")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DefaultOriginBranchId");
+
+                    b.ToTable("SystemSettings");
                 });
 
             modelBuilder.Entity("GestionPesajeQ.Models.Truck", b =>
@@ -379,6 +572,25 @@ namespace GestionPesajeQ.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("GestionPesajeQ.Models.Dispatch", b =>
+                {
+                    b.HasOne("GestionPesajeQ.Models.Driver", "Driver")
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GestionPesajeQ.Models.Truck", "Truck")
+                        .WithMany()
+                        .HasForeignKey("TruckId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Driver");
+
+                    b.Navigation("Truck");
+                });
+
             modelBuilder.Entity("GestionPesajeQ.Models.PrePackedItem", b =>
                 {
                     b.HasOne("GestionPesajeQ.Models.Product", "Product")
@@ -390,6 +602,16 @@ namespace GestionPesajeQ.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("GestionPesajeQ.Models.Product", b =>
+                {
+                    b.HasOne("GestionPesajeQ.Models.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("GestionPesajeQ.Models.Shipment", b =>
                 {
                     b.HasOne("GestionPesajeQ.Models.Branch", "DestinationBranch")
@@ -397,6 +619,10 @@ namespace GestionPesajeQ.Migrations
                         .HasForeignKey("DestinationBranchId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("GestionPesajeQ.Models.Dispatch", "Dispatch")
+                        .WithMany("Shipments")
+                        .HasForeignKey("DispatchId");
 
                     b.HasOne("GestionPesajeQ.Models.Driver", "Driver")
                         .WithMany()
@@ -417,6 +643,8 @@ namespace GestionPesajeQ.Migrations
 
                     b.Navigation("DestinationBranch");
 
+                    b.Navigation("Dispatch");
+
                     b.Navigation("Driver");
 
                     b.Navigation("IssuancePoint");
@@ -431,7 +659,7 @@ namespace GestionPesajeQ.Migrations
                     b.HasOne("GestionPesajeQ.Models.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("GestionPesajeQ.Models.Shipment", "Shipment")
@@ -443,6 +671,58 @@ namespace GestionPesajeQ.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("Shipment");
+                });
+
+            modelBuilder.Entity("GestionPesajeQ.Models.Stock", b =>
+                {
+                    b.HasOne("GestionPesajeQ.Models.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GestionPesajeQ.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("GestionPesajeQ.Models.StockMovement", b =>
+                {
+                    b.HasOne("GestionPesajeQ.Models.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GestionPesajeQ.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("GestionPesajeQ.Models.SystemSetting", b =>
+                {
+                    b.HasOne("GestionPesajeQ.Models.Branch", "DefaultOriginBranch")
+                        .WithMany()
+                        .HasForeignKey("DefaultOriginBranchId");
+
+                    b.Navigation("DefaultOriginBranch");
+                });
+
+            modelBuilder.Entity("GestionPesajeQ.Models.Dispatch", b =>
+                {
+                    b.Navigation("Shipments");
                 });
 
             modelBuilder.Entity("GestionPesajeQ.Models.Shipment", b =>

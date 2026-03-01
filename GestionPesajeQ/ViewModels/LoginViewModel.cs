@@ -9,6 +9,7 @@ namespace GestionPesajeQ.ViewModels
     {
         private readonly IAuthService _authService;
         private readonly IAuditService _auditService;
+        private readonly ISettingsService _settingsService;
 
         public delegate void LoginSuccessHandler();
         public event LoginSuccessHandler? OnLoginSuccess;
@@ -28,10 +29,29 @@ namespace GestionPesajeQ.ViewModels
         [ObservableProperty]
         private bool _isPasswordVisible;
 
-        public LoginViewModel(IAuthService authService, IAuditService auditService)
+        [ObservableProperty]
+        private string _companyName = "Gestion Pesaje Q";
+
+        [ObservableProperty]
+        private string? _logoBase64;
+
+        public LoginViewModel(IAuthService authService, IAuditService auditService, ISettingsService settingsService)
         {
             _authService = authService;
             _auditService = auditService;
+            _settingsService = settingsService;
+            LoadSettings();
+        }
+
+        private async void LoadSettings()
+        {
+            try
+            {
+                var settings = await _settingsService.GetSystemSettingsAsync();
+                CompanyName = settings.CompanyName;
+                LogoBase64 = settings.LogoBase64;
+            }
+            catch { /* DB might be down */ }
         }
 
         [RelayCommand]

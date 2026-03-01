@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GestionPesajeQ.Models
 {
@@ -8,6 +9,9 @@ namespace GestionPesajeQ.Models
     {
         [Key]
         public int Id { get; set; }
+
+        [NotMapped]
+        public bool IsSelected { get; set; }
 
         public int? IssuancePointId { get; set; }
         public IssuancePoint? IssuancePoint { get; set; }
@@ -26,6 +30,9 @@ namespace GestionPesajeQ.Models
 
         public int? DriverId { get; set; }
         public Driver? Driver { get; set; }
+
+        public int? DispatchId { get; set; }
+        public Dispatch? Dispatch { get; set; }
 
         public List<ShipmentItem> Items { get; set; } = new();
 
@@ -54,5 +61,8 @@ namespace GestionPesajeQ.Models
         public string? Batch { get; set; } // Lote
         public DateTime? ExpiryDate { get; set; } // Vencimiento
         public string? OperatorName { get; set; } // Operador
+
+        public bool IsReturned { get; set; } = false;
+        public DateTime? ReturnedAt { get; set; }
     }
 }

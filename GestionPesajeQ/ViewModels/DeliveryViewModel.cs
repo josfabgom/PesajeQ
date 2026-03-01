@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GestionPesajeQ.Data;
 using GestionPesajeQ.Models;
+using GestionPesajeQ.Services;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.ObjectModel;
@@ -13,18 +14,19 @@ namespace GestionPesajeQ.ViewModels
     public partial class DeliveryViewModel : ObservableObject
     {
         private readonly AppDbContext _context;
+        private readonly IStockService _stockService;
 
         [ObservableProperty]
         private ObservableCollection<Shipment> _pendingShipments = new();
 
         [ObservableProperty]
-        private ObservableCollection<Shipment> _dispatchedShipments = new();
+        private ObservableCollection<Dispatch> _activeDispatches = new();
+
+        [ObservableProperty]
+        private Dispatch? _selectedDispatch;
 
         [ObservableProperty]
         private Shipment? _selectedShipment;
-
-        [ObservableProperty]
-        private Shipment? _selectedDispatchedShipment;
 
         [ObservableProperty]
         private decimal _totalPendingWeight;
@@ -47,9 +49,10 @@ namespace GestionPesajeQ.ViewModels
         [ObservableProperty]
         private bool _isBusy;
 
-        public DeliveryViewModel(AppDbContext context)
+        public DeliveryViewModel(AppDbContext context, IStockService stockService)
         {
             _context = context;
+            _stockService = stockService;
             LoadShipmentsCommand.Execute(null);
         }
 
@@ -59,24 +62,31 @@ namespace GestionPesajeQ.ViewModels
             try
             {
                 IsBusy = true;
-                var allShipments = await _context.Shipments
+
+                // Pending Individual Shipments
+                var pendingList = await _context.Shipments
                     .Include(s => s.OriginBranch)
                     .Include(s => s.DestinationBranch)
-                    .Include(s => s.Truck)
-                    .Include(s => s.Driver)
+                    .Where(s => s.Status == ShipmentStatus.Created)
                     .OrderByDescending(s => s.Date)
                     .ToListAsync();
 
-                PendingShipments = new ObservableCollection<Shipment>(
-                    allShipments.Where(s => s.Status == ShipmentStatus.Created));
-
-                DispatchedShipments = new ObservableCollection<Shipment>(
-                    allShipments.Where(s => s.Status == ShipmentStatus.InTransit || s.Status == ShipmentStatus.Delivered));
-
+                PendingShipments = new ObservableCollection<Shipment>(pendingList);
                 TotalPendingWeight = PendingShipments.Sum(s => s.TotalWeight);
-                TotalInTransitWeight = DispatchedShipments
-                    .Where(s => s.Status == ShipmentStatus.InTransit)
-                    .Sum(s => s.TotalWeight);
+
+                // Dispatches (Hoja de Ruta)
+                var dispatchList = await _context.Dispatches
+                    .Include(d => d.Truck)
+                    .Include(d => d.Driver)
+                    .Include(d => d.Shipments).ThenInclude(s => s.DestinationBranch)
+                    .OrderByDescending(d => d.CreatedAt)
+                    .Take(30)
+                    .ToListAsync();
+
+                ActiveDispatches = new ObservableCollection<Dispatch>(dispatchList);
+                TotalInTransitWeight = ActiveDispatches
+                    .Where(d => d.Status == DispatchStatus.InTransit)
+                    .Sum(d => d.TotalWeight);
 
                 Trucks = new ObservableCollection<Truck>(await _context.Trucks.Where(t => t.IsActive).ToListAsync());
                 Drivers = new ObservableCollection<Driver>(await _context.Drivers.Where(d => d.IsActive).ToListAsync());
@@ -92,79 +102,109 @@ namespace GestionPesajeQ.ViewModels
         }
 
         [RelayCommand]
-        private async Task DispatchShipment()
+        private async Task CreateDispatch()
         {
-            if (SelectedShipment == null)
+            var selected = PendingShipments.Where(s => s.IsSelected).ToList();
+            if (!selected.Any())
             {
-                System.Windows.MessageBox.Show("Seleccione un remito para despachar.", "Validación");
+                System.Windows.MessageBox.Show("Seleccione al menos un remito de la lista de pendientes.", "Validación");
                 return;
             }
 
             if (SelectedDeliveryTruck == null || SelectedDeliveryDriver == null)
             {
-                System.Windows.MessageBox.Show("Debe seleccionar un Camión y un Chofer para el despacho.", "Validación");
+                System.Windows.MessageBox.Show("Debe seleccionar un Camión y un Chofer para el armado del despacho.", "Validación");
                 return;
             }
 
-            SelectedShipment.TruckId = SelectedDeliveryTruck.Id;
-            SelectedShipment.DriverId = SelectedDeliveryDriver.Id;
-            SelectedShipment.Status = ShipmentStatus.InTransit;
-            SelectedShipment.ShippedAt = DateTime.Now;
-            _context.Entry(SelectedShipment).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
-            await LoadShipments();
+            try
+            {
+                string dispatchNumber = $"HR-{(await _context.Dispatches.CountAsync() + 1):D6}";
+
+                var dispatch = new Dispatch
+                {
+                    DispatchNumber = dispatchNumber,
+                    TruckId = SelectedDeliveryTruck.Id,
+                    DriverId = SelectedDeliveryDriver.Id,
+                    CreatedAt = DateTime.Now,
+                    TotalWeight = selected.Sum(s => s.TotalWeight),
+                    Status = DispatchStatus.InTransit
+                };
+
+                foreach (var s in selected)
+                {
+                    s.Status = ShipmentStatus.InTransit;
+                    s.TruckId = SelectedDeliveryTruck.Id;
+                    s.DriverId = SelectedDeliveryDriver.Id;
+                    s.ShippedAt = DateTime.Now;
+                    dispatch.Shipments.Add(s);
+                }
+
+                _context.Dispatches.Add(dispatch);
+                await _context.SaveChangesAsync();
+
+                System.Windows.MessageBox.Show($"Despacho {dispatchNumber} (Hoja de Ruta) generado con éxito.", "Éxito");
+                await LoadShipments();
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show($"Error al generar despacho: {ex.Message}", "Error");
+            }
         }
 
         [RelayCommand]
-        private async Task ConfirmDelivery()
+        private async Task ConfirmDispatchArrival(Dispatch? dispatch)
         {
-            var shipment = SelectedDispatchedShipment ?? SelectedShipment;
-            if (shipment == null) return;
-
-            if (shipment.Status != ShipmentStatus.InTransit)
-            {
-                System.Windows.MessageBox.Show("Solo se pueden confirmar remitos que estén 'En Tránsito'.", "Validación");
-                return;
-            }
-
-            shipment.Status = ShipmentStatus.Delivered;
-            shipment.DeliveredAt = DateTime.Now;
-            _context.Entry(shipment).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
-            await LoadShipments();
-        }
-
-        [RelayCommand]
-        private async Task DispatchAllPending()
-        {
-            if (SelectedDeliveryTruck == null || SelectedDeliveryDriver == null)
-            {
-                System.Windows.MessageBox.Show("Debe seleccionar un Camión y un Chofer para el despacho.", "Validación");
-                return;
-            }
-
-            // Despachar todos los remitos pendientes que esten en la lista superior.
-            var shipmentsToDispatch = PendingShipments.ToList();
-
-            if (!shipmentsToDispatch.Any()) return;
+            if (dispatch == null) return;
+            if (dispatch.Status != DispatchStatus.InTransit) return;
 
             var result = System.Windows.MessageBox.Show(
-                $"¿Desea despachar COMPLETAMENTE los {shipmentsToDispatch.Count} remitos al camión {SelectedDeliveryTruck.LicensePlate}?",
-                "Despacho Masivo",
+                $"¿Confirmar arribo y entrega de todos los remitos asociados al despacho {dispatch.DispatchNumber}?",
+                "Confirmar Entrega",
                 System.Windows.MessageBoxButton.YesNo);
 
             if (result == System.Windows.MessageBoxResult.Yes)
             {
-                foreach (var shipment in shipmentsToDispatch)
+                try
                 {
-                    shipment.TruckId = SelectedDeliveryTruck.Id;
-                    shipment.DriverId = SelectedDeliveryDriver.Id;
-                    shipment.Status = ShipmentStatus.InTransit;
-                    shipment.ShippedAt = DateTime.Now;
-                    _context.Entry(shipment).State = EntityState.Modified;
+                    dispatch.Status = DispatchStatus.Delivered;
+
+                    // Update all shipments in this dispatch
+                    var shipments = await _context.Shipments
+                        .Include(s => s.Items)
+                        .Where(s => s.DispatchId == dispatch.Id)
+                        .ToListAsync();
+
+                    foreach (var s in shipments)
+                    {
+                        if (s.Status == ShipmentStatus.InTransit)
+                        {
+                            s.Status = ShipmentStatus.Delivered;
+                            s.DeliveredAt = DateTime.Now;
+
+                            // Register Stock Entry for each item
+                            foreach (var item in s.Items)
+                            {
+                                await _stockService.RegisterMovementAsync(
+                                    item.ProductId,
+                                    s.DestinationBranchId,
+                                    MovementType.TransferIn,
+                                    item.Weight,
+                                    s.ShipmentNumber,
+                                    $"Ingreso por arribo de Hoja de Ruta {dispatch.DispatchNumber}",
+                                    "Sistema"
+                                );
+                            }
+                        }
+                    }
+
+                    await _context.SaveChangesAsync();
+                    await LoadShipments();
                 }
-                await _context.SaveChangesAsync();
-                await LoadShipments();
+                catch (Exception ex)
+                {
+                    System.Windows.MessageBox.Show($"Error al confirmar entrega: {ex.Message}", "Error");
+                }
             }
         }
     }

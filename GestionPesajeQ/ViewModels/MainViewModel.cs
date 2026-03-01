@@ -11,6 +11,7 @@ namespace GestionPesajeQ.ViewModels
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly IAuthService _authService;
+        private readonly ISettingsService _settingsService;
 
         [ObservableProperty]
         private string _title = "Gestion de Pesaje Q - Inicio de Sesión";
@@ -24,11 +25,30 @@ namespace GestionPesajeQ.ViewModels
         [ObservableProperty]
         private User? _currentUser;
 
-        public MainViewModel(IServiceProvider serviceProvider, IAuthService authService)
+        [ObservableProperty]
+        private string _companyName = "Gestion Pesaje Q";
+
+        [ObservableProperty]
+        private string? _logoBase64;
+
+        public MainViewModel(IServiceProvider serviceProvider, IAuthService authService, ISettingsService settingsService)
         {
             _serviceProvider = serviceProvider;
             _authService = authService;
+            _settingsService = settingsService;
+            LoadSettings();
             ShowLogin();
+        }
+
+        private async void LoadSettings()
+        {
+            try
+            {
+                var settings = await _settingsService.GetSystemSettingsAsync();
+                CompanyName = settings.CompanyName;
+                LogoBase64 = settings.LogoBase64;
+            }
+            catch { /* DB might be down */ }
         }
 
         [RelayCommand]
@@ -61,6 +81,14 @@ namespace GestionPesajeQ.ViewModels
             if (!IsLoggedIn) return;
             CurrentView = _serviceProvider.GetRequiredService<ProductViewModel>();
             Title = "Gestion de Productos";
+        }
+
+        [RelayCommand]
+        private void ShowCategories()
+        {
+            if (!IsLoggedIn) return;
+            CurrentView = _serviceProvider.GetRequiredService<CategoryViewModel>();
+            Title = "Gestión de Categorías";
         }
 
         [RelayCommand]
@@ -120,6 +148,14 @@ namespace GestionPesajeQ.ViewModels
         }
 
         [RelayCommand]
+        private void ShowSettings()
+        {
+            if (!IsLoggedIn || _authService.CurrentUser?.Role < UserRole.Administrator) return;
+            CurrentView = _serviceProvider.GetRequiredService<SettingsViewModel>();
+            Title = "Configuración del Sistema";
+        }
+
+        [RelayCommand]
         private void ShowShipmentControl()
         {
             if (!IsLoggedIn) return;
@@ -133,6 +169,14 @@ namespace GestionPesajeQ.ViewModels
             if (!IsLoggedIn) return;
             CurrentView = _serviceProvider.GetRequiredService<DeliveryViewModel>();
             Title = "Gestión de Entregas y Despacho";
+        }
+
+        [RelayCommand]
+        private void ShowStock()
+        {
+            if (!IsLoggedIn) return;
+            CurrentView = _serviceProvider.GetRequiredService<StockViewModel>();
+            Title = "Control de Stock e Inventario";
         }
     }
 }

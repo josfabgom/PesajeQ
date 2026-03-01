@@ -20,6 +20,9 @@ namespace GestionPesajeQ.ViewModels
         [ObservableProperty]
         private Product? _selectedProduct;
 
+        [ObservableProperty]
+        private ObservableCollection<Category> _categories = new();
+
         // Form Fields
         [ObservableProperty]
         private string _code = string.Empty;
@@ -31,10 +34,13 @@ namespace GestionPesajeQ.ViewModels
         private decimal _unitPrice;
 
         [ObservableProperty]
-        private string? _category;
+        private Category? _selectedCategory;
 
         [ObservableProperty]
         private bool _isEditing;
+
+        [ObservableProperty]
+        private bool _isActive = true;
 
         public ProductViewModel(AppDbContext context)
         {
@@ -45,8 +51,8 @@ namespace GestionPesajeQ.ViewModels
         [RelayCommand]
         private async Task LoadProducts()
         {
-            var productList = await _context.Products.ToListAsync();
-            Products = new ObservableCollection<Product>(productList);
+            Products = new ObservableCollection<Product>(await _context.Products.Include(p => p.Category).ToListAsync());
+            Categories = new ObservableCollection<Category>(await _context.Categories.Where(c => c.IsActive).ToListAsync());
         }
 
         [RelayCommand]
@@ -60,7 +66,8 @@ namespace GestionPesajeQ.ViewModels
                 SelectedProduct.Code = Code;
                 SelectedProduct.Description = Description;
                 SelectedProduct.UnitPrice = UnitPrice;
-                SelectedProduct.Category = Category;
+                SelectedProduct.CategoryId = SelectedCategory?.Id;
+                SelectedProduct.IsActive = IsActive;
                 _context.Products.Update(SelectedProduct);
             }
             else
@@ -70,7 +77,8 @@ namespace GestionPesajeQ.ViewModels
                     Code = Code,
                     Description = Description,
                     UnitPrice = UnitPrice,
-                    Category = Category,
+                    CategoryId = SelectedCategory?.Id,
+                    IsActive = IsActive,
                     CreatedAt = DateTime.Now
                 };
                 _context.Products.Add(newProduct);
@@ -90,7 +98,8 @@ namespace GestionPesajeQ.ViewModels
             Code = product.Code;
             Description = product.Description;
             UnitPrice = product.UnitPrice;
-            Category = product.Category;
+            SelectedCategory = Categories.FirstOrDefault(c => c.Id == product.CategoryId);
+            IsActive = product.IsActive;
             IsEditing = true;
         }
 
@@ -99,9 +108,43 @@ namespace GestionPesajeQ.ViewModels
         {
             if (product == null) return;
 
-            _context.Products.Remove(product);
-            await _context.SaveChangesAsync();
-            await LoadProducts();
+            // Check for associations manually to give a better message
+            bool hasItems = await _context.ShipmentItems.AnyAsync(i => i.ProductId == product.Id);
+            bool hasStock = await _context.Stocks.AnyAsync(s => s.ProductId == product.Id);
+            bool hasMovements = await _context.StockMovements.AnyAsync(m => m.ProductId == product.Id);
+
+            if (hasItems || hasStock || hasMovements)
+            {
+                var result = System.Windows.MessageBox.Show(
+                    "Este producto tiene movimientos o remitos asociados y NO puede ser eliminado por integridad referencial.\n\n¿Desea marcarlo como INACTIVO para que no aparezca en nuevas operaciones?",
+                    "Restricción de Integridad",
+                    System.Windows.MessageBoxButton.YesNo,
+                    System.Windows.MessageBoxImage.Warning);
+
+                if (result == System.Windows.MessageBoxResult.Yes)
+                {
+                    product.IsActive = false;
+                    _context.Products.Update(product);
+                    await _context.SaveChangesAsync();
+                    await LoadProducts();
+                }
+                return;
+            }
+
+            var confirm = System.Windows.MessageBox.Show($"¿Está seguro de eliminar permanentemente el producto {product.Description}?", "Confirmar Eliminación", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question);
+            if (confirm == System.Windows.MessageBoxResult.Yes)
+            {
+                try
+                {
+                    _context.Products.Remove(product);
+                    await _context.SaveChangesAsync();
+                    await LoadProducts();
+                }
+                catch (Exception ex)
+                {
+                    System.Windows.MessageBox.Show($"Error al eliminar: {ex.Message}", "Error");
+                }
+            }
         }
 
         [RelayCommand]
@@ -110,8 +153,9 @@ namespace GestionPesajeQ.ViewModels
             Code = string.Empty;
             Description = string.Empty;
             UnitPrice = 0;
-            Category = string.Empty;
+            SelectedCategory = null;
             SelectedProduct = null;
+            IsActive = true;
             IsEditing = false;
         }
     }
