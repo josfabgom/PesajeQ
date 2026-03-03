@@ -1,0 +1,117 @@
+<UserControl x:Class="GestionPesajeQ.Views.HardwareView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="{DynamicResource SecondaryBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Gestión de Hardware (Balanzas y Puestos)" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,20"/>
+
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+            <!-- Balanzas Tab -->
+            <TabItem Header="🛰️ Balanzas">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="350"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="20" Margin="0,0,20,0" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Configuración de Balanza" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,15"/>
+                            
+                            <TextBlock Text="Nombre Identificador" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding ScaleName, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,0,0,15"/>
+                            
+                            <TextBlock Text="Puerto COM (ej: COM1)" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding ScalePort, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,0,0,15"/>
+                            
+                            <TextBlock Text="Baud Rate (Velocidad)" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding ScaleBaudRate, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,0,0,20"/>
+
+                            <UniformGrid Columns="2">
+                                <Button Content="Limpiar" Command="{Binding ClearSelectionCommand}" Padding="10" Margin="0,0,5,0" Background="{DynamicResource BorderBrush}" Foreground="{DynamicResource ForegroundBrush}" BorderThickness="0"/>
+                                <Button Content="Guardar" Command="{Binding SaveScaleCommand}" Padding="15" Background="{DynamicResource PrimaryBrush}" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="10">
+                        <DataGrid ItemsSource="{Binding Balanzas}" SelectedItem="{Binding SelectedBalanza}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Background="Transparent" BorderThickness="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Nombre" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Puerto" Binding="{Binding PortName}" Width="100"/>
+                                <DataGridTextColumn Header="Velocidad" Binding="{Binding BaudRate}" Width="100"/>
+                                <DataGridTemplateColumn Width="80">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Eliminar" Command="{Binding DataContext.DeleteScaleCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Background="Transparent" Foreground="{DynamicResource ErrorBrush}" BorderThickness="0"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Puestos PC Tab -->
+            <TabItem Header="🖥️ Puestos de Trabajo (PC)">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="350"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="20" Margin="0,0,20,0" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Asignación PC - Balanza" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,15"/>
+                            
+                            <TextBlock Text="Nombre del Equipo (PC)" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding MachineName, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,0,0,15"/>
+                            
+                            <TextBlock Text="Descripción / Ubicación" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding MachineDescription, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,0,0,15"/>
+                            
+                            <TextBlock Text="Balanza Asignada" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <ComboBox ItemsSource="{Binding Balanzas}" SelectedItem="{Binding AssignedBalanza}" DisplayMemberPath="Name" Padding="10" Margin="0,0,0,15"/>
+
+                            <TextBlock Text="Punto de Emisión Relacionado" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <ComboBox ItemsSource="{Binding IssuancePoints}" SelectedItem="{Binding AssignedIssuancePoint}" DisplayMemberPath="Name" Padding="10" Margin="0,0,0,20"/>
+
+                            <UniformGrid Columns="2">
+                                <Button Content="Limpiar" Command="{Binding ClearWorkstationSelectionCommand}" Padding="10" Margin="0,0,5,0" Background="{DynamicResource BorderBrush}" Foreground="{DynamicResource ForegroundBrush}" BorderThickness="0"/>
+                                <Button Content="Asignar Hardware" Command="{Binding SaveWorkstationCommand}" Padding="15" Background="{DynamicResource SuccessBrush}" Foreground="White" FontWeight="Bold" BorderThickness="0"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="{DynamicResource BackgroundBrush}" CornerRadius="12" Padding="10">
+                        <DataGrid ItemsSource="{Binding PuestosPC}" SelectedItem="{Binding SelectedPuestoPC}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Background="Transparent" BorderThickness="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Equipo (Network Name)" Binding="{Binding MachineName}" Width="150"/>
+                                <DataGridTextColumn Header="Descripción" Binding="{Binding Description}" Width="*"/>
+                                <DataGridTextColumn Header="Balanza" Binding="{Binding Balanza.Name}" Width="120"/>
+                                <DataGridTextColumn Header="Puerto" Binding="{Binding Balanza.PortName}" Width="80"/>
+                                <DataGridTextColumn Header="Punto Emisión" Binding="{Binding IssuancePoint.Name}" Width="120"/>
+                                <DataGridTemplateColumn Width="80">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Eliminar" Command="{Binding DataContext.DeleteWorkstationCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Background="Transparent" Foreground="{DynamicResource ErrorBrush}" BorderThickness="0"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

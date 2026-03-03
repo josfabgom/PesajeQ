@@ -56,6 +56,33 @@ namespace GestionPesajeQ.Migrations
                     b.ToTable("AuditLogs");
                 });
 
+            modelBuilder.Entity("GestionPesajeQ.Models.Balanza", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BaudRate")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PortName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Balanzas");
+                });
+
             modelBuilder.Entity("GestionPesajeQ.Models.Branch", b =>
                 {
                     b.Property<int>("Id")
@@ -236,6 +263,43 @@ namespace GestionPesajeQ.Migrations
                     b.ToTable("PrePackedItems");
                 });
 
+            modelBuilder.Entity("GestionPesajeQ.Models.PrinterSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("LabelHeight")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LabelWidth")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PrinterName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PuestoPCId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("UseZebra")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("VisualLayoutJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ZplTemplate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PuestoPCId");
+
+                    b.ToTable("PrinterSettings");
+                });
+
             modelBuilder.Entity("GestionPesajeQ.Models.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -271,6 +335,37 @@ namespace GestionPesajeQ.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("GestionPesajeQ.Models.PuestoPC", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BalanzaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("IssuancePointId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MachineName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BalanzaId");
+
+                    b.HasIndex("IssuancePointId");
+
+                    b.ToTable("PuestosPC");
                 });
 
             modelBuilder.Entity("GestionPesajeQ.Models.Shipment", b =>
@@ -602,6 +697,15 @@ namespace GestionPesajeQ.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("GestionPesajeQ.Models.PrinterSetting", b =>
+                {
+                    b.HasOne("GestionPesajeQ.Models.PuestoPC", "PuestoPC")
+                        .WithMany()
+                        .HasForeignKey("PuestoPCId");
+
+                    b.Navigation("PuestoPC");
+                });
+
             modelBuilder.Entity("GestionPesajeQ.Models.Product", b =>
                 {
                     b.HasOne("GestionPesajeQ.Models.Category", "Category")
@@ -610,6 +714,21 @@ namespace GestionPesajeQ.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("GestionPesajeQ.Models.PuestoPC", b =>
+                {
+                    b.HasOne("GestionPesajeQ.Models.Balanza", "Balanza")
+                        .WithMany()
+                        .HasForeignKey("BalanzaId");
+
+                    b.HasOne("GestionPesajeQ.Models.IssuancePoint", "IssuancePoint")
+                        .WithMany()
+                        .HasForeignKey("IssuancePointId");
+
+                    b.Navigation("Balanza");
+
+                    b.Navigation("IssuancePoint");
                 });
 
             modelBuilder.Entity("GestionPesajeQ.Models.Shipment", b =>

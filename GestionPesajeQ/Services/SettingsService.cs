@@ -20,6 +20,9 @@ namespace GestionPesajeQ.Services
         SystemSetting GetSystemSettings();
         Task<SystemSetting> GetSystemSettingsAsync();
         Task SaveSystemSettingsAsync(SystemSetting settings);
+        Task<PuestoPC?> GetPuestoPCAsync(string machineName);
+        Task<PrinterSetting> GetPrinterSettingAsync(string machineName);
+        Task SavePrinterSettingAsync(PrinterSetting setting);
     }
 
     public class DbConfig
@@ -141,6 +144,62 @@ namespace GestionPesajeQ.Services
                     context.SystemSettings.Update(existing);
                 }
                 await context.SaveChangesAsync();
+            }
+        }
+
+        public async Task<PuestoPC?> GetPuestoPCAsync(string machineName)
+        {
+            if (_serviceProvider == null) throw new InvalidOperationException("Service provider not initialized.");
+            using (var scope = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.CreateScope(_serviceProvider))
+            {
+                var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                return await context.PuestosPC
+                    .Include(p => p.Balanza)
+                    .Include(p => p.IssuancePoint)
+                    .FirstOrDefaultAsync(p => p.MachineName == machineName);
+            }
+        }
+
+        public async Task<PrinterSetting> GetPrinterSettingAsync(string machineName)
+        {
+            if (_serviceProvider == null) throw new InvalidOperationException("Service provider not initialized.");
+            using (var scope = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.CreateScope(_serviceProvider))
+            {
+                var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+                // Find PuestoPC first
+                var puesto = await context.PuestosPC.FirstOrDefaultAsync(p => p.MachineName == machineName);
+                int? puestoId = puesto?.Id;
+
+                var setting = await context.PrinterSettings.FirstOrDefaultAsync(p => p.PuestoPCId == puestoId);
+                if (setting == null)
+                {
+                    setting = new PrinterSetting { PuestoPCId = puestoId };
+                    context.PrinterSettings.Add(setting);
+                    await context.SaveChangesAsync();
+                }
+                return setting;
+            }
+        }
+
+        public async Task SavePrinterSettingAsync(PrinterSetting setting)
+        {
+            if (_serviceProvider == null) throw new InvalidOperationException("Service provider not initialized.");
+            using (var scope = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.CreateScope(_serviceProvider))
+            {
+                var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var existing = await context.PrinterSettings.FirstOrDefaultAsync(p => p.Id == setting.Id);
+                if (existing != null)
+                {
+                    existing.PrinterName = setting.PrinterName;
+                    existing.LabelWidth = setting.LabelWidth;
+                    existing.LabelHeight = setting.LabelHeight;
+                    existing.ZplTemplate = setting.ZplTemplate;
+                    existing.UseZebra = setting.UseZebra;
+                    existing.VisualLayoutJson = setting.VisualLayoutJson;
+                    context.PrinterSettings.Update(existing);
+                    await context.SaveChangesAsync();
+                }
             }
         }
     }

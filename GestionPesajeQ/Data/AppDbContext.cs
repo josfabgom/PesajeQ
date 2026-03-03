@@ -24,6 +24,9 @@ namespace GestionPesajeQ.Data
         public DbSet<Category> Categories { get; set; }
         public DbSet<SystemSetting> SystemSettings { get; set; }
         public DbSet<Dispatch> Dispatches { get; set; }
+        public DbSet<Balanza> Balanzas { get; set; }
+        public DbSet<PuestoPC> PuestosPC { get; set; }
+        public DbSet<PrinterSetting> PrinterSettings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

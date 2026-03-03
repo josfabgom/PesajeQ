@@ -178,5 +178,21 @@ namespace GestionPesajeQ.ViewModels
             CurrentView = _serviceProvider.GetRequiredService<StockViewModel>();
             Title = "Control de Stock e Inventario";
         }
+
+        [RelayCommand]
+        private void ShowHardware()
+        {
+            if (!IsLoggedIn || _authService.CurrentUser?.Role < UserRole.Administrator) return;
+            CurrentView = _serviceProvider.GetRequiredService<HardwareViewModel>();
+            Title = "Gestión de Hardware";
+        }
+
+        [RelayCommand]
+        private void ShowPrinterSettings()
+        {
+            if (!IsLoggedIn || _authService.CurrentUser?.Role < UserRole.Administrator) return;
+            CurrentView = _serviceProvider.GetRequiredService<PrinterSettingsViewModel>();
+            Title = "Configuración de Etiquetas Zebra";
+        }
     }
 }

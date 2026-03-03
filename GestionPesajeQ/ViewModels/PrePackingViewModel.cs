@@ -15,6 +15,7 @@ namespace GestionPesajeQ.ViewModels
     {
         private readonly AppDbContext _context;
         private readonly IScaleService _scaleService;
+        private readonly IPrintService _printService;
 
         [ObservableProperty]
         private ObservableCollection<Product> _products = new();
@@ -37,10 +38,11 @@ namespace GestionPesajeQ.ViewModels
         [ObservableProperty]
         private bool _hasRecentBarcode;
 
-        public PrePackingViewModel(AppDbContext context, IScaleService scaleService)
+        public PrePackingViewModel(AppDbContext context, IScaleService scaleService, IPrintService printService)
         {
             _context = context;
             _scaleService = scaleService;
+            _printService = printService;
             LoadProductsCommand.Execute(null);
         }
 
@@ -97,8 +99,8 @@ namespace GestionPesajeQ.ViewModels
             HasRecentBarcode = true;
             await LoadRecentItems();
 
-            // In a real app, here we would call a PrintService to generate the ticket
-            // PrintTicket(newItem);
+            // Print label
+            await _printService.PrintPrePackedLabelAsync(newItem);
         }
     }
 }

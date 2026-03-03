@@ -70,6 +70,8 @@ namespace GestionPesajeQ
             services.AddTransient<DeliveryViewModel>();
             services.AddTransient<StockViewModel>();
             services.AddTransient<SettingsViewModel>();
+            services.AddTransient<HardwareViewModel>();
+            services.AddTransient<PrinterSettingsViewModel>();
 
             // Main Window
             services.AddSingleton<MainWindow>();
@@ -109,6 +111,25 @@ namespace GestionPesajeQ
                         };
                         context.Users.Add(admin);
                         context.SaveChanges();
+                    }
+
+                    // Auto-configure Hardware for current machine
+                    var machineName = Environment.MachineName;
+                    var workstation = context.PuestosPC
+                        .Include(w => w.Balanza)
+                        .Include(w => w.IssuancePoint)
+                        .FirstOrDefault(w => w.MachineName == machineName);
+
+                    if (workstation != null)
+                    {
+                        var scaleService = scope.ServiceProvider.GetRequiredService<IScaleService>();
+                        if (workstation.Balanza != null)
+                        {
+                            scaleService.PortName = workstation.Balanza.PortName;
+                        }
+
+                        // Store IssuancePoint for later use if needed (e.g. in a SessionService)
+                        // This helps the system know which serial number to use.
                     }
                 }
 

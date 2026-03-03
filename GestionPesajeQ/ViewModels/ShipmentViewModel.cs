@@ -97,9 +97,28 @@ namespace GestionPesajeQ.ViewModels
             IssuancePoints = new ObservableCollection<IssuancePoint>(pointList);
             AvailablePrePackedItems = new ObservableCollection<PrePackedItem>(prePackedList);
 
-            // Auto-select Issuance Point by MachineName
-            SelectedIssuancePoint = IssuancePoints.FirstOrDefault(p => p.DesktopName == System.Environment.MachineName)
-                                   ?? IssuancePoints.FirstOrDefault();
+            // Auto-configure from PuestoPC settings
+            var machineConfig = await _settingsService.GetPuestoPCAsync(Environment.MachineName);
+            if (machineConfig != null)
+            {
+                if (machineConfig.IssuancePointId != null)
+                {
+                    SelectedIssuancePoint = IssuancePoints.FirstOrDefault(p => p.Id == machineConfig.IssuancePointId);
+                }
+
+                if (machineConfig.Balanza != null)
+                {
+                    _scaleService.PortName = machineConfig.Balanza.PortName;
+                    // Note: BaudRate could be passed to scale service if it supported it
+                }
+            }
+
+            // Fallback for Issuance Point
+            if (SelectedIssuancePoint == null)
+            {
+                SelectedIssuancePoint = IssuancePoints.FirstOrDefault(p => p.DesktopName == System.Environment.MachineName)
+                                       ?? IssuancePoints.FirstOrDefault();
+            }
 
             UpdatePreviewNumber();
 
@@ -150,19 +169,19 @@ namespace GestionPesajeQ.ViewModels
         }
 
         [RelayCommand]
-        private void AddItemToShipment()
+        private async Task AddItemToShipment()
         {
             if (SelectedProduct == null || CurrentScaleWeight <= 0) return;
             var newItem = new ShipmentItem { ProductId = SelectedProduct.Id, Product = SelectedProduct, Weight = CurrentScaleWeight, WeighedAt = DateTime.Now, Batch = CurrentBatch, ExpiryDate = CurrentExpiryDate, OperatorName = "Admin" };
             CurrentShipmentItems.Add(newItem);
             UpdateTotals();
-            if (SelectedDestinationBranch != null) _printService.PrintItemTicket(newItem, SelectedDestinationBranch.Name);
+            if (SelectedDestinationBranch != null) await _printService.PrintItemTicketAsync(newItem, SelectedDestinationBranch.Name);
             CurrentScaleWeight = 0;
             SelectedProduct = null;
         }
 
         [RelayCommand]
-        private void AddPrePackedItem()
+        private async Task AddPrePackedItem()
         {
             if (SelectedPrePackedItem == null || SelectedPrePackedItem.Product == null) return;
             var newItem = new ShipmentItem { ProductId = SelectedPrePackedItem.ProductId, Product = SelectedPrePackedItem.Product, Weight = SelectedPrePackedItem.Weight, WeighedAt = DateTime.Now, Batch = "PRE-" + SelectedPrePackedItem.Barcode, ExpiryDate = DateTime.Now.AddMonths(3), OperatorName = "Pre-Packing" };
@@ -170,7 +189,7 @@ namespace GestionPesajeQ.ViewModels
             SelectedPrePackedItem.IsShipped = true;
             AvailablePrePackedItems.Remove(SelectedPrePackedItem);
             UpdateTotals();
-            if (SelectedDestinationBranch != null) _printService.PrintItemTicket(newItem, SelectedDestinationBranch.Name);
+            if (SelectedDestinationBranch != null) await _printService.PrintItemTicketAsync(newItem, SelectedDestinationBranch.Name);
             SelectedPrePackedItem = null;
         }
 

@@ -1,0 +1,260 @@
+<UserControl x:Class="GestionPesajeQ.Views.PrinterSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="900"
+             Background="{DynamicResource SecondaryBrush}">
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Configuración de Impresión Zebra" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,25"/>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Settings Form -->
+            <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="15" Padding="25" Margin="0,0,25,0" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Parámetros de Hardware" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,20"/>
+
+                    <CheckBox IsChecked="{Binding UseZebra}" Content="Activar Impresora Zebra (ZPL)" Foreground="{DynamicResource ForegroundBrush}" FontSize="16" Margin="0,0,0,20" VerticalContentAlignment="Center"/>
+
+                    <TextBlock Text="Seleccionar Impresora" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding AvailablePrinters}" SelectedItem="{Binding SelectedPrinter}" Padding="10" Margin="0,0,0,20"/>
+
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,10,0">
+                            <TextBlock Text="Ancho de Etiqueta (mm)" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding LabelWidth}" Padding="10"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                            <TextBlock Text="Alto de Etiqueta (mm)" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding LabelHeight}" Padding="10"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Button Content="Guardar Configuración" Command="{Binding SaveSettingsCommand}" Padding="15" Background="{DynamicResource PrimaryBrush}" Foreground="White" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,15"/>
+                    <Button Content="Impresión de Prueba" Command="{Binding TestPrintCommand}" Padding="12" Background="{DynamicResource SuccessBrush}" Foreground="White" FontWeight="SemiBold" BorderThickness="0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Template and Visual Designer -->
+            <Border Grid.Column="1" Background="{DynamicResource BackgroundBrush}" CornerRadius="15" Padding="20">
+                <TabControl Background="Transparent" BorderThickness="0">
+                    <TabItem Header="Diseñador Visual">
+                        <Grid Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="250"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Background="White" CornerRadius="5" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" ClipToBounds="True" Margin="0,0,15,0">
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                    <Viewbox Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                        <Canvas Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}">
+                                            <Canvas.Background>
+                                                <DrawingBrush TileMode="Tile" Viewport="0,0,80,80" ViewportUnits="Absolute">
+                                                    <DrawingBrush.Drawing>
+                                                        <DrawingGroup>
+                                                            <GeometryDrawing Brush="White">
+                                                                <GeometryDrawing.Geometry>
+                                                                    <RectangleGeometry Rect="0,0,80,80" />
+                                                                </GeometryDrawing.Geometry>
+                                                            </GeometryDrawing>
+                                                            <!-- 10mm Major Grid Lines (8 dots/mm -> 80) -->
+                                                            <GeometryDrawing>
+                                                                <GeometryDrawing.Geometry>
+                                                                    <GeometryGroup>
+                                                                        <LineGeometry StartPoint="0,0" EndPoint="80,0" />
+                                                                        <LineGeometry StartPoint="0,0" EndPoint="0,80" />
+                                                                    </GeometryGroup>
+                                                                </GeometryDrawing.Geometry>
+                                                                <GeometryDrawing.Pen>
+                                                                    <Pen Thickness="1" Brush="LightBlue" />
+                                                                </GeometryDrawing.Pen>
+                                                            </GeometryDrawing>
+                                                            <!-- 2mm Minor Grid Lines (16) -->
+                                                            <GeometryDrawing>
+                                                                <GeometryDrawing.Geometry>
+                                                                    <GeometryGroup>
+                                                                        <LineGeometry StartPoint="0,16" EndPoint="80,16" />
+                                                                        <LineGeometry StartPoint="0,32" EndPoint="80,32" />
+                                                                        <LineGeometry StartPoint="0,48" EndPoint="80,48" />
+                                                                        <LineGeometry StartPoint="0,64" EndPoint="80,64" />
+                                                                        <LineGeometry StartPoint="16,0" EndPoint="16,80" />
+                                                                        <LineGeometry StartPoint="32,0" EndPoint="32,80" />
+                                                                        <LineGeometry StartPoint="48,0" EndPoint="48,80" />
+                                                                        <LineGeometry StartPoint="64,0" EndPoint="64,80" />
+                                                                    </GeometryGroup>
+                                                                </GeometryDrawing.Geometry>
+                                                                <GeometryDrawing.Pen>
+                                                                    <Pen Thickness="0.5" Brush="#E0F0FA" />
+                                                                </GeometryDrawing.Pen>
+                                                            </GeometryDrawing>
+                                                        </DrawingGroup>
+                                                    </DrawingBrush.Drawing>
+                                                </DrawingBrush>
+                                            </Canvas.Background>
+                                            <ItemsControl ItemsSource="{Binding VisualElements}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <Canvas/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemContainerStyle>
+                                                    <Style TargetType="ContentPresenter">
+                                                        <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                                        <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                                    </Style>
+                                                </ItemsControl.ItemContainerStyle>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid>
+                                                            <!-- Drag Thumb -->
+                                                            <Thumb DragDelta="Thumb_DragDelta">
+                                                                <Thumb.Template>
+                                                                    <ControlTemplate>
+                                                                        <Border Background="Transparent" BorderBrush="LightGray" BorderThickness="1" Padding="4" Cursor="SizeAll">
+                                                                            <Grid>
+                                                                                <TextBlock Text="{Binding Value}" FontSize="{Binding FontSize}" Foreground="Black">
+                                                                                    <TextBlock.Style>
+                                                                                        <Style TargetType="TextBlock">
+                                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                            <Style.Triggers>
+                                                                                                <DataTrigger Binding="{Binding ElementType}" Value="Text">
+                                                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                                                </DataTrigger>
+                                                                                                <DataTrigger Binding="{Binding ElementType}" Value="Barcode">
+                                                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                                                    <Setter Property="FontFamily" Value="Consolas"/>
+                                                                                                    <Setter Property="Text" Value="{Binding Value, StringFormat=||| {0} |||}"/>
+                                                                                                </DataTrigger>
+                                                                                            </Style.Triggers>
+                                                                                        </Style>
+                                                                                    </TextBlock.Style>
+                                                                                </TextBlock>
+                                                                                <Rectangle Width="{Binding Width}" Height="{Binding Height}" Stroke="Black" StrokeThickness="{Binding FontSize}">
+                                                                                    <Rectangle.Style>
+                                                                                        <Style TargetType="Rectangle">
+                                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                            <Style.Triggers>
+                                                                                                <DataTrigger Binding="{Binding ElementType}" Value="Rectangle">
+                                                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                                                    <Setter Property="Fill" Value="Transparent"/>
+                                                                                                </DataTrigger>
+                                                                                                <DataTrigger Binding="{Binding ElementType}" Value="Line">
+                                                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                                                    <Setter Property="Fill" Value="Black"/>
+                                                                                                    <Setter Property="StrokeThickness" Value="0"/>
+                                                                                                </DataTrigger>
+                                                                                            </Style.Triggers>
+                                                                                        </Style>
+                                                                                    </Rectangle.Style>
+                                                                                </Rectangle>
+                                                                            </Grid>
+                                                                        </Border>
+                                                                    </ControlTemplate>
+                                                                </Thumb.Template>
+                                                            </Thumb>
+                                                            <!-- Resize Thumb -->
+                                                            <Thumb DragDelta="ResizeThumb_DragDelta" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE" Margin="0,0,-6,-6">
+                                                                <Thumb.Template>
+                                                                    <ControlTemplate>
+                                                                        <Rectangle Fill="#0071E3" Width="10" Height="10" Stroke="White" StrokeThickness="1"/>
+                                                                    </ControlTemplate>
+                                                                </Thumb.Template>
+                                                            </Thumb>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Canvas>
+                                    </Viewbox>
+                                </ScrollViewer>
+                            </Border>
+
+                            <Border Grid.Column="1" Background="{DynamicResource SecondaryBrush}" CornerRadius="10" Padding="15">
+                                <StackPanel>
+                                    <TextBlock Text="Herramientas" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10"/>
+                                    <Button Content="+ Texto" Command="{Binding AddTextCommand}" Padding="5" Margin="0,0,0,5" BorderThickness="0"/>
+                                    <Button Content="+ Código de Barras" Command="{Binding AddBarcodeCommand}" Padding="5" Margin="0,0,0,5" BorderThickness="0"/>
+                                    <Button Content="+ Rectángulo" Command="{Binding AddRectangleCommand}" Padding="5" Margin="0,0,0,5" BorderThickness="0"/>
+                                    <Button Content="+ Línea" Command="{Binding AddLineCommand}" Padding="5" Margin="0,0,0,15" BorderThickness="0"/>
+
+                                    <TextBlock Text="Elemento Seleccionado" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10"/>
+                                    <ComboBox ItemsSource="{Binding VisualElements}" SelectedItem="{Binding SelectedElement}" DisplayMemberPath="Value" Margin="0,0,0,10"/>
+
+                                    <StackPanel Visibility="{Binding SelectedElement, Converter={StaticResource NullToVisibilityConverter}, FallbackValue=Collapsed}">
+                                        <TextBlock Text="Tipo" Margin="0,5,0,2"/>
+                                        <ComboBox SelectedValue="{Binding SelectedElement.ElementType}" SelectedValuePath="Content" Margin="0,0,0,10">
+                                            <ComboBoxItem Content="Text"/>
+                                            <ComboBoxItem Content="Barcode"/>
+                                            <ComboBoxItem Content="Rectangle"/>
+                                            <ComboBoxItem Content="Line"/>
+                                        </ComboBox>
+
+                                        <TextBlock Text="Valor (Solo Texto/Código)" Margin="0,0,0,2"/>
+                                        <TextBox Text="{Binding SelectedElement.Value, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                                        <TextBlock Text="X" Margin="0,0,0,2"/>
+                                        <TextBox Text="{Binding SelectedElement.X, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                                        <TextBlock Text="Y" Margin="0,0,0,2"/>
+                                        <TextBox Text="{Binding SelectedElement.Y, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                                        <TextBlock Text="Ancho" Margin="0,0,0,2"/>
+                                        <TextBox Text="{Binding SelectedElement.Width, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                                        <TextBlock Text="Alto" Margin="0,0,0,2"/>
+                                        <TextBox Text="{Binding SelectedElement.Height, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                                        <TextBlock Text="Tamaño / Grosor" Margin="0,0,0,2"/>
+                                        <TextBox Text="{Binding SelectedElement.FontSize, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                                        <Button Content="Eliminar Elemento" Command="{Binding RemoveElementCommand}" CommandParameter="{Binding SelectedElement}" Background="{DynamicResource ErrorBrush}" Foreground="White" Padding="5" BorderThickness="0"/>
+                                    </StackPanel>
+
+                                    <Button Content="Sincronizar a ZPL" ToolTip="Genera el código ZPL a base de lo que hay en el diseñador visual y reemplaza la plantilla ZPL directa" Command="{Binding GenerateZplCommand}" Background="#0071E3" Foreground="White" Padding="10" Margin="0,20,0,0" BorderThickness="0" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem Header="Editor ZPL Directo">
+                        <DockPanel Margin="0,15,0,0">
+                            <TextBlock DockPanel.Dock="Top" Text="Plantilla ZPL (Zebra Programming Language)" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,15"/>
+                            
+                            <Border DockPanel.Dock="Bottom" Background="{DynamicResource SecondaryBrush}" CornerRadius="10" Padding="15" Margin="0,15,0,0">
+                                <TextBlock Text="Variables disponibles: {ProductName}, {ProductCode}, {Weight}, {Barcode}, {Lote}, {Vencimiento}, {Sucursal}" Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap" FontSize="13" FontStyle="Italic"/>
+                            </Border>
+
+                            <TextBox Text="{Binding ZplTemplate, UpdateSourceTrigger=PropertyChanged}" 
+                                     AcceptsReturn="True" 
+                                     AcceptsTab="True" 
+                                     VerticalScrollBarVisibility="Auto" 
+                                     FontFamily="Consolas" 
+                                     FontSize="14" 
+                                     Padding="15" 
+                                     Background="{DynamicResource SecondaryBrush}" 
+                                     Foreground="{DynamicResource ForegroundBrush}" 
+                                     BorderThickness="1" 
+                                     BorderBrush="{DynamicResource BorderBrush}"/>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

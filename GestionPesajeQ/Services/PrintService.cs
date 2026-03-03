@@ -9,54 +9,84 @@ namespace GestionPesajeQ.Services
 {
     public interface IPrintService
     {
-        void PrintItemTicket(ShipmentItem item, string branchName);
+        Task PrintItemTicketAsync(ShipmentItem item, string branchName);
+        Task PrintPrePackedLabelAsync(PrePackedItem item);
         void PrintRouteSheet(Truck truck, Driver driver, List<Shipment> shipments);
     }
 
     public class TicketPrintService : IPrintService
     {
-        public void PrintItemTicket(ShipmentItem item, string branchName)
+        private readonly ISettingsService _settingsService;
+
+        public TicketPrintService(ISettingsService settingsService)
         {
+            _settingsService = settingsService;
+        }
+
+        public async Task PrintItemTicketAsync(ShipmentItem item, string branchName)
+        {
+            var printerSetting = await _settingsService.GetPrinterSettingAsync(Environment.MachineName);
+
+            if (printerSetting != null && printerSetting.UseZebra && !string.IsNullOrEmpty(printerSetting.PrinterName))
+            {
+                string zpl = printerSetting.ZplTemplate
+                    .Replace("{ProductName}", item.Product?.Description ?? "PRODUCTO")
+                    .Replace("{ProductCode}", item.Product?.Code ?? "0000")
+                    .Replace("{Weight}", item.Weight.ToString("N2"))
+                    .Replace("{Barcode}", $"{item.Product?.Code}-{item.Id}")
+                    .Replace("{Lote}", item.Batch ?? "N/A")
+                    .Replace("{Vencimiento}", item.ExpiryDate?.ToShortDateString() ?? "N/A")
+                    .Replace("{Sucursal}", branchName);
+
+                RawPrinterHelper.SendStringToPrinter(printerSetting.PrinterName, zpl);
+                return;
+            }
+
+            // Fallback to flow document simulation
             PrintDialog printDialog = new PrintDialog();
-
-            // For now, we simulate printing to a 80mm thermal printer style
-            // in a real scenario we might use a fixed page size
-
             FlowDocument doc = new FlowDocument();
             doc.PagePadding = new Thickness(10);
-            doc.ColumnWidth = 300; // Typical for 80mm
+            doc.ColumnWidth = 300;
             doc.FontFamily = new FontFamily("Segoe UI");
 
             Paragraph header = new Paragraph(new Bold(new Run("TICKET DE PESAJE"))) { FontSize = 18, TextAlignment = TextAlignment.Center };
             doc.Blocks.Add(header);
-
             doc.Blocks.Add(new Paragraph(new Run("------------------------------------------")) { TextAlignment = TextAlignment.Center });
-
             doc.Blocks.Add(new Paragraph(new Run($"Fecha: {DateTime.Now:G}")));
             doc.Blocks.Add(new Paragraph(new Run($"Sucursal Destino: {branchName}")));
             doc.Blocks.Add(new Paragraph(new Run($"Operador: {item.OperatorName ?? "Sistema"}")));
-
             doc.Blocks.Add(new Paragraph(new Run("------------------------------------------")));
-
             doc.Blocks.Add(new Paragraph(new Bold(new Run($"Articulo: {item.Product?.Description}"))) { FontSize = 14 });
             doc.Blocks.Add(new Paragraph(new Run($"Codigo: {item.Product?.Code}")));
             doc.Blocks.Add(new Paragraph(new Run($"Lote: {item.Batch ?? "N/A"}")));
             doc.Blocks.Add(new Paragraph(new Run($"Vencimiento: {item.ExpiryDate?.ToShortDateString() ?? "N/A"}")));
-
             doc.Blocks.Add(new Paragraph(new Run("------------------------------------------")));
 
             Paragraph weightPara = new Paragraph(new Bold(new Run($"PESO: {item.Weight:N2} kg"))) { FontSize = 22, TextAlignment = TextAlignment.Center };
             doc.Blocks.Add(weightPara);
-
-            // Simulating a Barcode placeholder
             doc.Blocks.Add(new Paragraph(new Run("|| || || || || || || || || ||")) { FontSize = 24, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 10, 0, 0) });
             doc.Blocks.Add(new Paragraph(new Run($"{item.Product?.Code}-{item.Id}")) { TextAlignment = TextAlignment.Center });
 
-            IDocumentPaginatorSource idpSource = doc;
-            // In a real app we would show dialog or print directly to specific printer
-            // printDialog.PrintDocument(idpSource.DocumentPaginator, "Ticket de Pesaje");
+            // MessageBox.Show($"Simulado: Imprimiendo Ticket para {item.Product?.Description}\nPeso: {item.Weight}kg", "Impresión de Ticket");
+        }
 
-            MessageBox.Show($"Imprimiendo Ticket para {item.Product?.Description}\nPeso: {item.Weight}kg\nDestino: {branchName}", "Impresión de Ticket");
+        public async Task PrintPrePackedLabelAsync(PrePackedItem item)
+        {
+            var printerSetting = await _settingsService.GetPrinterSettingAsync(Environment.MachineName);
+
+            if (printerSetting != null && printerSetting.UseZebra && !string.IsNullOrEmpty(printerSetting.PrinterName))
+            {
+                string zpl = printerSetting.ZplTemplate
+                    .Replace("{ProductName}", item.Product?.Description ?? "PRODUCTO")
+                    .Replace("{ProductCode}", item.Product?.Code ?? "0000")
+                    .Replace("{Weight}", item.Weight.ToString("N2"))
+                    .Replace("{Barcode}", item.Barcode)
+                    .Replace("{Lote}", "PREPACK")
+                    .Replace("{Vencimiento}", DateTime.Now.AddMonths(3).ToShortDateString())
+                    .Replace("{Sucursal}", "S/D");
+
+                RawPrinterHelper.SendStringToPrinter(printerSetting.PrinterName, zpl);
+            }
         }
 
         public void PrintRouteSheet(Truck truck, Driver driver, List<Shipment> shipments)
@@ -104,8 +134,6 @@ namespace GestionPesajeQ.Services
 
             decimal totalCarga = shipments.Sum(s => s.TotalWeight);
             doc.Blocks.Add(new Paragraph(new Bold(new Run($"CARGA TOTAL DEL CAMIÓN: {totalCarga:N2} kg"))) { FontSize = 18, Margin = new Thickness(0, 30, 0, 0) });
-
-            MessageBox.Show($"Generando Hoja de Ruta\nCamión: {truck.LicensePlate}\nTotal Carga: {totalCarga:N2}kg\nRemitos: {shipments.Count}", "Hoja de Ruta Generada");
         }
     }
 }
